@@ -98,6 +98,50 @@ If `LEADS_DB` is not bound, the function returns:
 }
 ```
 
+## Local D1 Integration Gate
+
+Use this gate before claiming Cloudflare runtime or D1 storage behavior is verified. Keep local account output, database IDs, and auth tokens out of copied logs.
+
+```powershell
+# docs/autopilot/free-lead-capture-cloudflare.md
+npm run test:leads:cloudflare
+npm run build
+npm run cf:d1:migrate:local
+npm run cf:pages:dev
+```
+
+In a second terminal, submit a sanitized lead payload to the local Wrangler URL shown by `wrangler pages dev`:
+
+```powershell
+# docs/autopilot/free-lead-capture-cloudflare.md
+$body = @{
+  name = "Local Gate"
+  email = "local-gate@example.com"
+  company = "Example"
+  project_type = "Lead pipeline"
+  audience = "Founders"
+  deadline = "Q3"
+  current_url = "http://127.0.0.1:8788/"
+  budget_range = "Test"
+  message = "Verify local D1 lead routing."
+  source_path = "/kontakt?email=fake@example.com&utm_source=private#brief"
+  referrer = "https://ads.example/private/path?click_id=fake#campaign"
+  locale = "en-US"
+  honeypot = ""
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8788/api/leads" -ContentType "application/json" -Body $body
+```
+
+Inspect the local D1 database only with sanitized output:
+
+```powershell
+# docs/autopilot/free-lead-capture-cloudflare.md
+npx wrangler@4.90.1 d1 execute radeq-leads -c .\wrangler.example.toml --local --persist-to .\.wrangler\state\leads-test --command "SELECT id, project_type, source_path, referrer, locale, created_at FROM leads ORDER BY created_at DESC LIMIT 1;"
+```
+
+Supervisor acceptance requires a created response, one stored row, minimized `source_path` as `/kontakt`, minimized `referrer` as `https://ads.example`, and no stack traces or secrets in terminal output. Local D1 state is written under `.wrangler/`, which is ignored and must not be committed. The `cf:pages:dev` script creates a temporary root `wrangler.toml` from `wrangler.example.toml` because Wrangler Pages dev does not support custom config paths, then removes it when the process exits.
+
 ## Mail Identity Recommendation
 
 Use `siroky@radeq.cz` as the main human mailbox later.

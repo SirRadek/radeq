@@ -7,6 +7,13 @@ dist/
 .codex-run/
 test-results/
 docs/autopilot/reference/private-*
+.wrangler/
+.mf/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
 
 # dependencies
 node_modules/
@@ -20,6 +27,9 @@ pnpm-debug.log*
 
 # environment variables
 .env
+.env.*
+!.env.example
+.dev.vars
 .env.production
 
 # macOS-specific files

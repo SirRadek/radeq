@@ -468,3 +468,171 @@ Follow-up:
 - Fix privacy minimization in the lead payload path/referrer flow before expanding lead capture or analytics.
 - Add visual screenshots for the proof cards if the next slice changes layout or density.
 - Validate and screenshot the SEO demo repo before making stronger public outcome claims.
+
+## Radeq Autopilot Health Run
+
+### radeq-autopilot-health-2026-05-12
+
+Role: Supervisor, GitHub repo auditor, docs verifier, frontend QA, security/privacy reviewer, Gemini Critic
+Mode: inspect-only baseline, then scoped local privacy hardening
+Status: completed and verified
+
+User request:
+
+- Run autopilot on `SirRadek/radeq`.
+- Use available plugins and skills where applicable, including GitHub, Superpowers, Vercel, Linear, Cloudflare, Codex Security, Expo, Build Web Apps, Hostinger, Docket, Gemini, Context7, and Caveman.
+- Continue to the next project after the Radeq pass.
+
+Availability checked:
+
+- GitHub connector and `gh` CLI were usable for read-only repository context.
+- Gemini CLI was available at version `0.41.2` and ran in advisory-only plan mode.
+- Context7 was usable for current Astro and Cloudflare Workers/Pages documentation checks.
+- Build Web Apps frontend testing skill and Browser plugin were available. Browser DOM/log inspection worked; Browser screenshot capture timed out, so Playwright screenshot CLI was used for screenshot evidence.
+- Cloudflare skill was applicable because the repo has Pages Functions and D1 binding docs.
+- Codex Security full scan was not run because the request did not ask for a full security scan; a targeted secret/private-disclosure scan was run instead.
+- Vercel Workflow skill was loaded for future durable workflow guidance, but no Vercel Workflow code was added.
+- Linear skill was present, but no callable Linear tools surfaced in this session.
+- Expo, Hostinger, and Docket had no applicable repo surface or callable task-specific tools for this Astro/Cloudflare project.
+
+GitHub repository state:
+
+- Repository: `SirRadek/radeq`
+- Visibility: public
+- Primary language: TypeScript
+- Default branch: `new`
+- Branches found through the GitHub connector: `new`, `v2`
+- `gh pr list`: no pull requests.
+- `gh issue list`: no issues.
+- GitHub connector PR and issue searches also returned no items.
+
+Context7 facts checked:
+
+- Astro React islands still require explicit `client:*` hydration directives such as `client:load`, `client:idle`, and `client:visible`.
+- Cloudflare Workers docs confirm D1 bindings are declared as bindings and TypeScript environments should model bindings explicitly.
+
+Gemini advisory:
+
+- Recommended the next workstream be resilience and performance hardening.
+- Flagged hydration/performance risk around React islands and 3D assets.
+- Flagged the missing real Cloudflare/D1 integration gate for lead capture.
+- Recommended a "Lead Pipeline Integrity" acceptance test.
+- Gemini output was advisory only; local tests and source inspection remained the source of truth.
+
+Baseline verification:
+
+- `npm run test`: passed, 7 test files, 40 tests.
+- `npm run typecheck`: passed, 0 errors, 0 warnings, 0 hints.
+- `npm run build`: passed, 2 pages built. Vite large chunk warning remains.
+- `npm run test:e2e`: passed, 5 Playwright tests.
+- Browser DOM/log smoke on `http://127.0.0.1:4322/`: page title was `Radeq.cz | Rychlé weby a poptávkové systémy`; hero and cat launch content were present; console warning/error count was 0.
+- Playwright screenshot evidence was captured in a temporary local file; the raw local path is intentionally omitted from the public log.
+
+Security and privacy checks:
+
+- High-confidence secret pattern scan found no committed GitHub/OpenAI/Google/Slack/private-key style secrets.
+- Built-output disclosure scan found no forbidden private project identifiers in `dist`, `src`, `public`, or `functions`.
+- Private original cat reference remains ignored by `.gitignore`; only `public/reference/cat-reference.jpeg` is tracked.
+
+Next project selected:
+
+- Lead metadata privacy hardening, because it was already listed as a follow-up and Gemini independently identified the lead pipeline as the next reliability gap.
+
+Files changed:
+
+- `src/lib/leads.ts`
+- `tests/terminal.test.ts`
+- `docs/autopilot/2026-05-10-autopilot-run-log.md`
+
+TDD evidence:
+
+- Red run: `npm run test -- tests/terminal.test.ts` failed because `source_path` still retained query strings and `referrer` still retained full paths.
+- Implementation: `createLeadPayload` now stores route context without query/hash and stores same-origin referrers as path-only and external referrers as origin-only.
+- Green run: `npm run test -- tests/terminal.test.ts` passed, 9 tests.
+
+Final verification after privacy hardening:
+
+- `npm run test`: passed, 7 test files, 41 tests.
+- `npm run typecheck`: passed, 0 errors, 0 warnings, 0 hints.
+- `npm run build`: passed, 2 pages built. Vite large chunk warning remains.
+- First `npm run test:e2e` rerun failed on 3D cat canvas because Playwright reused a stale manually started dev server that had logged a Vite full-reload `astro:server-app.js` error. No source fix was applied for this environmental failure.
+- After stopping the stale dev server and letting Playwright start a fresh server, `npm run test:e2e` passed, 5 tests.
+- Built-output disclosure scan after rebuild found no forbidden private identifiers.
+- High-confidence secret pattern scan after changes found no GitHub/OpenAI/Google/Slack/private-key style secrets.
+
+Remaining follow-up:
+
+- Add `@cloudflare/vitest-pool-workers` or Miniflare coverage if future changes need broader workerd edge-case testing beyond the local Wrangler happy-path D1 POST gate.
+- Add performance budget checks for the 3D-heavy landing page.
+- Add automated a11y checks for `ContactTerminal` and `StyleMatrixSimulator`.
+
+## Cloudflare D1 Lead Pipeline Gate
+
+### cloudflare-d1-lead-pipeline-gate-2026-05-12
+
+Role: Supervisor, docs researcher, implementation worker, docs worker, security reviewer, Gemini critic
+Mode: multiagent integration-gate implementation and verification
+Status: completed and verified
+
+User request:
+
+- Build and verify a multiagent Cloudflare D1 lead-pipeline integration gate.
+- Keep code, tests, documentation, and verification output scoped, sanitized, and explicit about what was personally run.
+
+Multiagent roles:
+
+- Docs researcher: checked the existing Cloudflare lead-capture doc, Wrangler setup notes, migration path, and current local test surface.
+- Implementation worker: added a migration-backed local D1-style gate for the Pages Function insert path.
+- Docs worker: recorded the gate and added local verification commands.
+- Security reviewer: flagged direct API metadata trust, local D1 artifact hygiene, and documentation proof gaps.
+- Gemini critic: recommended privacy assertions, official Workers runtime coverage, and clear separation between SQLite-backed and Wrangler-backed checks.
+- Supervisor: implemented server-side normalization, ran Wrangler/D1 acceptance, and owns this final verification record.
+
+Tools and external usage notes:
+
+- GitHub usage: repository/issue/PR context may be inspected by the supervisor or implementation worker when needed, but this docs slice did not publish private repository details.
+- Cloudflare usage: gate targets Cloudflare Pages Functions plus D1 binding `LEADS_DB`; account IDs, database IDs, API tokens, and local auth details must stay out of docs and prompts.
+- Context7 usage: Cloudflare and framework documentation should be checked before binding, Wrangler, Pages Functions, D1, or test-runner decisions are finalized.
+- Gemini usage: advisory-only critique is allowed with sanitized architecture and command summaries; do not send secrets, local auth output, raw lead data, or private repo metadata.
+
+Gate acceptance criteria:
+
+- Unit-level Pages Function coverage passes for valid D1 insert behavior and missing-binding failure handling.
+- Local Cloudflare runtime check is run with Wrangler Pages dev against the built `dist` output.
+- Local D1-backed POST to `/api/leads` returns a created lead response and stores one row with minimized context fields.
+- Missing `LEADS_DB` path returns the documented setup error without leaking stack traces, account details, or secrets.
+- Security reviewer confirms no secrets, private identifiers, raw local paths, or full external referrer paths are introduced in source, built output, logs, or docs.
+- Gemini critic and supervisor review the gate output as advisory and final acceptance respectively.
+
+Worker pre-check:
+
+- `npm run test -- tests/api-leads.test.ts`: passed, 1 test file, 2 tests.
+
+Supervisor verification:
+
+- `npm run test:leads:cloudflare`: passed, 1 test file, 3 tests. The direct API cases verify server-side minimization before D1 insert.
+- `npm run cf:d1:migrate:local`: passed. Wrangler 4.90.1 applied the local migration file with 4 successful commands.
+- `npm run cf:pages:dev`: verified through the project script. Wrangler Pages dev served `dist` on `http://127.0.0.1:8788`, exposed local binding `env.LEADS_DB (radeq-leads)`, and returned `201 Created` for a fake-sensitive lead payload.
+- Local D1 row inspection after the Wrangler POST returned `email=local-gate@example.com`, `source_path=/kontakt`, `referrer=https://ads.example`, `locale=en-US`, and `status=new`.
+- The `cf:pages:dev` wrapper removed its temporary root `wrangler.toml` after the run.
+- `npm run test`: passed, 8 test files, 44 tests.
+- `npm run typecheck`: passed, 40 files, 0 errors, 0 warnings, 0 hints.
+- `npm run build`: passed, 2 pages built. Existing Vite large chunk warning remains.
+- `npm run test:e2e`: passed, 5 Playwright tests.
+- `node --check scripts/run-local-pages-dev.mjs`: passed.
+- `git diff --check`: passed, with Git's existing LF-to-CRLF warnings only.
+- High-confidence secret scan over relevant files found no GitHub/OpenAI/Google/Slack/private-key style secrets.
+- Changed-file local path scan found no raw Windows local paths introduced by this gate.
+- Runtime/build disclosure scan found no local gate sample data in `dist`, `src`, `public`, `functions`, `package.json`, or `scripts`.
+- Context7 confirmed current Cloudflare Workers guidance for D1 bindings and the official `@cloudflare/vitest-pool-workers` option; Wrangler CLI output established that Pages dev does not accept a custom config path.
+- Gemini final critique was reviewed. Covered concerns: same-origin decisions are based on the request URL origin, relative `source_path` parsing uses a base URL, and the local SQL gate reads the exact migration file. Residual follow-ups are official Workers Vitest pool coverage, stricter external-referrer origin policy if needed, duplicate-submission handling, broader workerd edge-case tests, and frontend chunk budgeting.
+
+Files changed by docs worker:
+
+- `docs/autopilot/2026-05-10-autopilot-run-log.md`
+- `docs/autopilot/free-lead-capture-cloudflare.md`
+
+Current decision:
+
+- Accepted for local happy-path Cloudflare Pages Function plus D1 lead routing, schema compatibility, and stored-field privacy minimization.
+- This is not a remote Cloudflare deployment proof and does not replace a future official `@cloudflare/vitest-pool-workers` or Miniflare edge-case suite.

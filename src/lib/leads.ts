@@ -86,13 +86,29 @@ export function createLeadId(now = Date.now()): string {
 
 export function createLeadPayload(brief: LeadBriefInput, context: LeadPayloadContext): LeadSubmission {
   const url = new URL(context.href);
+  const contextFields = minimizeLeadContext(
+    {
+      source_path: url.pathname,
+      referrer: context.referrer ?? '',
+    },
+    url.origin,
+  );
 
   return {
     ...brief,
-    source_path: `${url.pathname}${url.search}`,
-    referrer: context.referrer ?? '',
+    ...contextFields,
     locale: context.locale,
     honeypot: '',
+  };
+}
+
+export function minimizeLeadContext(
+  input: Pick<LeadSubmission, 'source_path' | 'referrer'>,
+  currentOrigin: string,
+): Pick<LeadSubmission, 'source_path' | 'referrer'> {
+  return {
+    source_path: minimizeSourcePath(input.source_path, currentOrigin),
+    referrer: minimizeReferrer(input.referrer, currentOrigin),
   };
 }
 
@@ -151,6 +167,47 @@ function sanitizeField(value: unknown, maxLength: number): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
+}
+
+function minimizeSourcePath(value: string | undefined, currentOrigin: string): string {
+  if (!value) {
+    return '';
+  }
+
+  try {
+    const source = new URL(value, currentOrigin);
+
+    if (source.origin !== currentOrigin) {
+      return '';
+    }
+
+    return minimizeContextPath(source.pathname, leadFieldLimits.source_path);
+  } catch {
+    return '';
+  }
+}
+
+function minimizeReferrer(value: string | undefined, currentOrigin: string): string {
+  if (!value) {
+    return '';
+  }
+
+  try {
+    const referrer = new URL(value);
+
+    if (referrer.origin === currentOrigin) {
+      return minimizeContextPath(referrer.pathname, leadFieldLimits.referrer);
+    }
+
+    return sanitizeField(referrer.origin, leadFieldLimits.referrer);
+  } catch {
+    return '';
+  }
+}
+
+function minimizeContextPath(value: string, maxLength: number): string {
+  const path = value.startsWith('/') ? value : `/${value}`;
+  return sanitizeField(path || '/', maxLength) || '/';
 }
 
 function isLikelyEmail(value: string): boolean {

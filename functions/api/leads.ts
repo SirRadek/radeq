@@ -1,4 +1,4 @@
-import { createLeadId, validateLeadSubmission } from '../../src/lib/leads';
+import { createLeadId, minimizeLeadContext, validateLeadSubmission } from '../../src/lib/leads';
 
 interface Env {
   LEADS_DB?: D1Database;
@@ -47,7 +47,11 @@ export async function onRequestPost(context: PagesContext) {
     return jsonResponse({ ok: false, error: 'Lead validation failed.', details: result.errors }, 400);
   }
 
-  const lead = result.data;
+  const requestUrl = new URL(request.url);
+  const lead = {
+    ...result.data,
+    ...minimizeLeadContext(result.data, requestUrl.origin),
+  };
   const id = createLeadId();
   const createdAt = new Date().toISOString();
 

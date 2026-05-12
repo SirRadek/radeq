@@ -1,49 +1,84 @@
-export default function SeoAuditPreview() {
+interface Props {
+  locale?: 'cs' | 'en';
+}
+
+const copy = {
+  cs: {
+    title: 'Oprava metadat, strukturovaných dat a měřitelné kontroly.',
+    baseline: 'Původní stav',
+    optimized: 'Opraveno',
+    titleLabel: 'Titulek',
+    genericTitle: 'Obecný název úvodu',
+    description: 'Popis',
+    missing: 'Chybí',
+    duplicated: 'Duplicitní',
+    score: 'SEO skóre',
+    offerTitle: 'Titulek vedený nabídkou',
+    chars: '155 znaků',
+  },
+  en: {
+    title: 'Metadata repair, structured data, and measurable checks.',
+    baseline: 'BASELINE',
+    optimized: 'OPTIMIZED',
+    titleLabel: 'Title',
+    genericTitle: 'Generic home label',
+    description: 'Description',
+    missing: 'Missing',
+    duplicated: 'Duplicated',
+    score: 'SEO score',
+    offerTitle: 'Offer-led search title',
+    chars: '155 chars',
+  },
+};
+
+export default function SeoAuditPreview({ locale = 'en' }: Props) {
+  const text = copy[locale];
+
   return (
     <div className="mini-site mini-site--seo" data-demo-preview="seo-audit">
       <header className="mini-site__header">
         <p>SEO_AUDIT_REPORT_V1</p>
-        <h3>Metadata repair, structured data, and measurable checks.</h3>
+        <h2>{text.title}</h2>
       </header>
       <div className="mini-compare">
         <section>
-          <strong>BASELINE</strong>
+          <strong>{text.baseline}</strong>
           <dl>
             <div>
-              <dt>Title</dt>
-              <dd>Generic home label</dd>
+              <dt>{text.titleLabel}</dt>
+              <dd>{text.genericTitle}</dd>
             </div>
             <div>
-              <dt>Description</dt>
-              <dd>Missing</dd>
+              <dt>{text.description}</dt>
+              <dd>{text.missing}</dd>
             </div>
             <div>
               <dt>H1</dt>
-              <dd>Duplicated</dd>
+              <dd>{text.duplicated}</dd>
             </div>
             <div>
-              <dt>SEO score</dt>
+              <dt>{text.score}</dt>
               <dd>64/100</dd>
             </div>
           </dl>
         </section>
         <section>
-          <strong>OPTIMIZED</strong>
+          <strong>{text.optimized}</strong>
           <dl>
             <div>
-              <dt>Title</dt>
-              <dd>Offer-led search title</dd>
+              <dt>{text.titleLabel}</dt>
+              <dd>{text.offerTitle}</dd>
             </div>
             <div>
-              <dt>Description</dt>
-              <dd>155 chars</dd>
+              <dt>{text.description}</dt>
+              <dd>{text.chars}</dd>
             </div>
             <div>
               <dt>Schema</dt>
               <dd>Service JSON-LD</dd>
             </div>
             <div>
-              <dt>SEO score</dt>
+              <dt>{text.score}</dt>
               <dd>100/100</dd>
             </div>
           </dl>

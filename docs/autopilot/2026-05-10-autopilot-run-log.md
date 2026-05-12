@@ -468,3 +468,67 @@ Follow-up:
 - Fix privacy minimization in the lead payload path/referrer flow before expanding lead capture or analytics.
 - Add visual screenshots for the proof cards if the next slice changes layout or density.
 - Validate and screenshot the SEO demo repo before making stronger public outcome claims.
+
+## Corrected V2 Autopilot Pass
+
+### v2-lead-pipeline-correction-2026-05-12
+
+Role: Supervisor, GitHub branch verifier, Cloudflare/D1 implementation, frontend QA coordinator, Gemini critic
+Mode: corrected pass on `origin/v2`
+Status: completed and verified
+
+Correction:
+
+- The earlier autopilot work was performed on `new`, but the current deployed reference is `https://v2.radeq-cz.pages.dev/`.
+- Correct source branch: `origin/v2` at `ac6617b1daafb8f84d0ebd096815391f08d8a4bd`.
+- Work is now isolated in `Autopilot-v2` on branch `codex/v2-autopilot-correction`.
+
+Baseline before v2 edits:
+
+- `npm run test`: passed, 8 test files, 46 tests.
+- `npm run typecheck`: passed, 53 files, 0 errors, 0 warnings, 0 hints.
+- `npm run build`: passed, 6 pages built. Existing Vite large chunk warning remains.
+
+Red/green evidence:
+
+- Red: `npm run test -- tests/terminal.test.ts` failed because same-origin referrer metadata stored the origin instead of path-only context.
+- Red: `npm run test:leads:cloudflare` failed because direct API submissions stored full `source_path` query/hash and full external referrer path/query/hash.
+- Green: after server-side and shared context minimization, `npm run test -- tests/terminal.test.ts` passed, 10 tests.
+- Green: `npm run test:leads:cloudflare` passed, 3 tests.
+- Red: Gemini final critique prompted same-origin browser submission and oversized-body API tests; `npm run test -- tests/api-leads.test.ts` failed because cross-origin JSON POSTs and large `content-length` values were still accepted.
+- Green: after adding origin and request-size guards, `npm run test -- tests/api-leads.test.ts` passed, 4 tests.
+
+Implementation:
+
+- Added shared `minimizeLeadContext` in `src/lib/leads.ts`.
+- Applied minimization in `functions/api/leads.ts` after validation and before D1 insert.
+- Added API guards for cross-origin browser submissions and request bodies above 16 KiB.
+- Added a migration-backed local D1 integration gate using `node:sqlite` and the real migration SQL file.
+- Added Wrangler local scripts for D1 migration and Pages dev verification.
+- Ignored local Cloudflare/D1 and env artifacts.
+- Localized the interactive proof previews and Czech demo routes so Czech pages no longer render English proof copy or `lang="en"` demo pages.
+- Replaced the nested ContactTerminal `aside` landmark with a section and changed demo preview headings from `h3` to `h2` to avoid heading-order and landmark axe violations.
+
+Final verification:
+
+- `npm run test`: passed, 9 test files, 52 tests.
+- `npm run typecheck`: passed, 57 files, 0 errors, 0 warnings, 0 hints.
+- `npm run build`: passed, 6 pages built. Existing Vite large chunk warning remains.
+- `npm run test:e2e`: passed, 9 Playwright tests, including demo gallery, Czech/English demo routes, mobile/reduced-motion, keyboard operation, and 3D hydration.
+- `npm run cf:d1:migrate:local`: passed. Wrangler 4.90.1 applied 4 local migration commands.
+- `npm run cf:pages:dev`: verified through local Wrangler Pages dev. A fake-sensitive POST returned `201 Created`; local D1 stored `email=local-gate@example.com`, `source_path=/kontakt`, `referrer=https://ads.example`, `locale=en-US`, and `status=new`.
+- Temporary root `wrangler.toml` was removed after the Wrangler run.
+- Axe smoke on `/`, `/demos/seo-audit/`, and `/demos/workflow-prototype/`: 0 violations.
+- `node --check scripts/run-local-pages-dev.mjs`: passed.
+- `git diff --check`: passed, with Git's LF-to-CRLF warnings only.
+- High-confidence secret scan found no GitHub/OpenAI/Google/Slack/private-key style secrets.
+- Changed-file local path scan found no raw Windows local paths introduced by this pass.
+- Runtime/build disclosure scan found no local gate sample data in `dist`, `src`, `public`, `functions`, `package.json`, or `scripts`.
+
+Remaining follow-up:
+
+- Add deployment-side rate limiting/WAF rules for `/api/leads`.
+- Consider `@cloudflare/vitest-pool-workers` for broader Workers-runtime edge-case coverage.
+- Add a dedicated ContactTerminal e2e suite for success, API error, disabled submit, and validation UI states.
+- Add a canvas pixel sanity check for the 3D cat after launch.
+- Split or lazy-load the remaining large frontend chunks.

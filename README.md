@@ -23,6 +23,7 @@ npm run dev
 ```powershell
 npm run typecheck
 npm run test
+npm run test:leads:cloudflare
 npm run build
 npm run test:e2e
 ```
@@ -31,6 +32,10 @@ npm run test:e2e
 
 - `/` Czech version
 - `/en/` English version
+- `/demos/seo-audit/` Czech SEO audit demo
+- `/en/demos/seo-audit/` English SEO audit demo
+- `/demos/workflow-prototype/` Czech workflow prototype demo
+- `/en/demos/workflow-prototype/` English workflow prototype demo
 
 ## Cloudflare
 
@@ -39,3 +44,11 @@ The site builds to `dist/`.
 Lead capture uses the Pages Function at `/api/leads` and expects a D1 binding named `LEADS_DB`.
 
 Use `wrangler.example.toml` as the template for local Cloudflare setup.
+
+Local Pages/D1 gate:
+
+```powershell
+npm run build
+npm run cf:d1:migrate:local
+npm run cf:pages:dev
+```

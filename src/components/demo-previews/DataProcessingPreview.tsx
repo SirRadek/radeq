@@ -1,34 +1,53 @@
-export default function DataProcessingPreview() {
+interface Props {
+  locale?: 'cs' | 'en';
+}
+
+const copy = {
+  cs: {
+    title: 'Vstupní řádky zkontrolované, filtrované a převedené do rozhodovacího pohledu.',
+    headers: ['Zdroj', 'Stav', 'Výstup'],
+    rows: [
+      ['Formulářové leady', 'validováno', '12 kvalifikovaných'],
+      ['Import tabulky', 'vyčištěno', '4 duplicity odstraněny'],
+      ['Prioritní pohled', 'připraveno', 'přiřazen vlastník'],
+    ],
+  },
+  en: {
+    title: 'Intake rows checked, filtered, and converted into a decision view.',
+    headers: ['Source', 'Status', 'Output'],
+    rows: [
+      ['Form leads', 'validated', '12 qualified'],
+      ['Sheet import', 'cleaned', '4 duplicates removed'],
+      ['Priority view', 'ready', 'owner assigned'],
+    ],
+  },
+};
+
+export default function DataProcessingPreview({ locale = 'en' }: Props) {
+  const text = copy[locale];
+
   return (
     <div className="mini-site mini-site--data" data-demo-preview="data-processing">
       <header className="mini-site__header">
         <p>DATA_FILTER_V1</p>
-        <h3>Intake rows checked, filtered, and converted into a decision view.</h3>
+        <h2>{text.title}</h2>
       </header>
       <table className="mini-table">
         <thead>
           <tr>
-            <th>Source</th>
-            <th>Status</th>
-            <th>Output</th>
+            {text.headers.map((header) => (
+              <th key={header}>{header}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Form leads</td>
-            <td>validated</td>
-            <td>12 qualified</td>
-          </tr>
-          <tr>
-            <td>Sheet import</td>
-            <td>cleaned</td>
-            <td>4 duplicates removed</td>
-          </tr>
-          <tr>
-            <td>Priority view</td>
-            <td>ready</td>
-            <td>owner assigned</td>
-          </tr>
+          {text.rows.map(([source, status, output]) => (
+            <tr key={source}>
+              <td>{source}</td>
+              <td>{status}</td>
+              <td>{output}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <ul className="mini-checks">

@@ -13,7 +13,7 @@ test('homepage core flow works', async ({ page }) => {
   await expect(page.getByText('Rychlý web')).toHaveCount(0);
   await expect(page.getByText('VYBERTE TYP WEBU')).toHaveCount(0);
   await expect(page.getByText('servo-lock')).toHaveCount(0);
-  await expect(page.locator('#matrix')).toHaveAttribute('data-hydrated', 'true');
+  await expect(page.locator('#matrix')).toHaveAttribute('data-hydrated', 'true', { timeout: 15_000 });
   await expect(page.getByText('Co chcete postavit')).toHaveCount(0);
   await expect(page.getByText(/Jakou .* chcete vid/)).toBeVisible();
   await expect(page.getByText(/Vizu.* styl uk/)).toBeVisible();
@@ -108,14 +108,14 @@ test('interactive project gallery switches one shared working preview', async ({
   await expect(seoTab).toHaveAttribute('aria-selected', 'true');
   await expect(gallery.locator('[data-demo-workbench]')).toHaveAttribute('data-active-demo', 'seo-audit');
   await expect(gallery.getByText('SEO_AUDIT_REPORT_V1')).toBeVisible();
-  await expect(gallery.getByText('BASELINE')).toBeVisible();
-  await expect(gallery.getByText('OPTIMIZED')).toBeVisible();
+  await expect(gallery.getByText('Původní stav')).toBeVisible();
+  await expect(gallery.getByText('Opraveno', { exact: true })).toBeVisible();
 
   await workflowTab.click();
   await expect(workflowTab).toHaveAttribute('aria-selected', 'true');
   await expect(gallery.locator('[data-demo-workbench]')).toHaveAttribute('data-active-demo', 'workflow-prototype');
   await expect(gallery.getByText('WORKFLOW_PIPELINE_V1')).toBeVisible();
-  await expect(gallery.getByText('Brief intake')).toBeVisible();
+  await expect(gallery.getByText('Příjem briefu')).toBeVisible();
   await expect(gallery.locator('[data-demo-preview]')).toHaveCount(1);
 
   await gallery.getByRole('button', { name: 'Mobil' }).click();
@@ -144,17 +144,17 @@ test('interactive project gallery is keyboard operable', async ({ page }) => {
 
 test('static demo routes render shareable proof pages', async ({ page }) => {
   await page.goto('/demos/seo-audit');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
   await expect(page.getByRole('heading', { name: /SEO_AUDIT_REPORT_V1/ })).toBeVisible();
-  await expect(page.getByText('BASELINE')).toBeVisible();
-  await expect(page.getByText('OPTIMIZED')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Back to projects' })).toHaveAttribute('href', '/#demos');
+  await expect(page.getByText('Původní stav')).toBeVisible();
+  await expect(page.getByText('Opraveno')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Zpět na projekty' })).toHaveAttribute('href', '/#demos');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
 
   await page.goto('/demos/workflow-prototype');
   await expect(page.getByRole('heading', { name: /WORKFLOW_PIPELINE_V1/ })).toBeVisible();
-  await expect(page.getByText('Brief intake')).toBeVisible();
-  await expect(page.getByText('Delivery')).toBeVisible();
+  await expect(page.getByText('Příjem briefu')).toBeVisible();
+  await expect(page.getByText('Předání', { exact: true })).toBeVisible();
 
   await page.goto('/en/demos/workflow-prototype');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

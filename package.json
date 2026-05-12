@@ -15,6 +15,9 @@
     "astro": "astro",
     "typecheck": "astro check",
     "test": "vitest run",
+    "test:leads:cloudflare": "vitest run tests/cloudflare-leads-integration.test.ts",
+    "cf:d1:migrate:local": "npx wrangler@4.90.1 d1 execute radeq-leads -c ./wrangler.example.toml --local --persist-to ./.wrangler/state/leads-test --file ./migrations/0001_create_leads.sql --yes",
+    "cf:pages:dev": "node scripts/run-local-pages-dev.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "models:cat:ghost": "node scripts/generate-cat-ghost-rig.mjs"

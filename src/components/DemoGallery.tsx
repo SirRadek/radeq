@@ -5,12 +5,13 @@ import DemoWorkbench from './DemoWorkbench';
 
 interface Props {
   content: SiteContent['demos'];
+  locale: SiteContent['layout']['lang'];
 }
 
 type DemoId = SiteContent['demos']['items'][number]['id'];
 type Viewport = 'desktop' | 'mobile';
 
-export default function DemoGallery({ content }: Props) {
+export default function DemoGallery({ content, locale }: Props) {
   const firstDemo = content.items[0]!;
   const [activeDemoId, setActiveDemoId] = useState<DemoId>(firstDemo.id);
   const [viewport, setViewport] = useState<Viewport>('desktop');
@@ -74,6 +75,7 @@ export default function DemoGallery({ content }: Props) {
 
         <DemoWorkbench
           demo={activeDemo}
+          locale={locale}
           viewport={viewport}
           controls={content.controls}
           panelId={panelId}

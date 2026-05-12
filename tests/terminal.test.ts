@@ -128,6 +128,30 @@ describe('terminal brief parser', () => {
     expect(payload.referrer).toBe('');
   });
 
+  it('minimizes same-origin lead context before storage', () => {
+    const payload = createLeadPayload(
+      {
+        name: 'Jan Siroky',
+        email: 'siroky@radeq.cz',
+        company: 'Radeq.cz',
+        project_type: 'Request Flow',
+        audience: 'Marketing architects',
+        deadline: 'Q3',
+        current_url: 'https://example.com',
+        budget_range: '50k-100k CZK',
+        message: 'Need reliable lead routing.',
+      },
+      {
+        href: 'https://radeq.cz/kontakt?email=person@example.com&utm_source=test#brief',
+        locale: 'cs',
+        referrer: 'https://radeq.cz/sluzby?campaign=private#section',
+      },
+    );
+
+    expect(payload.source_path).toBe('/kontakt');
+    expect(payload.referrer).toBe('/sluzby');
+  });
+
   it('rejects incomplete or suspicious lead payloads', () => {
     const result = validateLeadSubmission({
       name: '',

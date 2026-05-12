@@ -44,6 +44,13 @@ Required fields:
 - `project_type`
 - `message`
 
+Request safety:
+
+- Browser submissions are same-origin by default. If an `Origin` header is present and does not match the request URL origin, the API returns `403`.
+- Requests with `content-length` above 16 KiB are rejected before JSON parsing.
+- External `source_path` values are dropped. Same-origin source paths keep only the path, without query strings or hash fragments.
+- Same-origin referrers keep only the path. External referrers keep only the origin.
+
 ## Cloudflare Setup
 
 1. Create the D1 database.
@@ -88,6 +95,50 @@ Astro preview serves the static build, but it does not emulate Cloudflare Pages 
 npm run build
 npx wrangler pages dev .\dist
 ```
+
+## Local D1 Integration Gate
+
+Use this gate before claiming local Cloudflare runtime or D1 storage behavior is verified. Keep account output, database IDs, and auth tokens out of copied logs.
+
+```powershell
+# docs/autopilot/free-lead-capture-cloudflare.md
+npm run test:leads:cloudflare
+npm run build
+npm run cf:d1:migrate:local
+npm run cf:pages:dev
+```
+
+In a second terminal, submit a fake-sensitive lead payload to the local Wrangler URL:
+
+```powershell
+# docs/autopilot/free-lead-capture-cloudflare.md
+$body = @{
+  name = "Local Gate"
+  email = "local-gate@example.com"
+  company = "Example"
+  project_type = "Lead pipeline"
+  audience = "Founders"
+  deadline = "Q3"
+  current_url = "http://127.0.0.1:8788/"
+  budget_range = "Test"
+  message = "Verify local D1 lead routing."
+  source_path = "/kontakt?email=fake@example.com&utm_source=private#brief"
+  referrer = "https://ads.example/private/path?click_id=fake#campaign"
+  locale = "en-US"
+  honeypot = ""
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8788/api/leads" -ContentType "application/json" -Body $body
+```
+
+Inspect the local D1 database only with sanitized output:
+
+```powershell
+# docs/autopilot/free-lead-capture-cloudflare.md
+npx wrangler@4.90.1 d1 execute radeq-leads -c .\wrangler.example.toml --local --persist-to .\.wrangler\state\leads-test --command "SELECT id, project_type, source_path, referrer, locale, created_at FROM leads ORDER BY created_at DESC LIMIT 1;"
+```
+
+Supervisor acceptance requires a created response, one stored row, minimized `source_path` as `/kontakt`, minimized `referrer` as `https://ads.example`, and no stack traces or secrets in terminal output. Local D1 state is written under `.wrangler/`, which is ignored and must not be committed. The `cf:pages:dev` script creates a temporary root `wrangler.toml` from `wrangler.example.toml` because Wrangler Pages dev does not support custom config paths, then removes it when the process exits.
 
 If `LEADS_DB` is not bound, the function returns:
 

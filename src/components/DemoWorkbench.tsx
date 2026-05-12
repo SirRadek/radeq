@@ -6,13 +6,14 @@ type Viewport = 'desktop' | 'mobile';
 
 interface Props {
   demo: DemoItem;
+  locale: SiteContent['layout']['lang'];
   viewport: Viewport;
   controls: SiteContent['demos']['controls'];
   panelId: string;
   onViewportChange: (viewport: Viewport) => void;
 }
 
-export default function DemoWorkbench({ demo, viewport, controls, panelId, onViewportChange }: Props) {
+export default function DemoWorkbench({ demo, locale, viewport, controls, panelId, onViewportChange }: Props) {
   return (
     <div
       id={panelId}
@@ -55,7 +56,7 @@ export default function DemoWorkbench({ demo, viewport, controls, panelId, onVie
 
       <div className="demo-viewport-shell">
         <div className="demo-viewport">
-          <DemoPreviewRegistry id={demo.preview.id} />
+          <DemoPreviewRegistry id={demo.preview.id} locale={locale} />
         </div>
       </div>
 

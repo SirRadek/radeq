@@ -70,4 +70,65 @@ describe('lead Pages Function', () => {
     expect(body.ok).toBe(false);
     expect(body.error).toContain('LEADS_DB');
   });
+
+  it('rejects cross-origin browser submissions before storage', async () => {
+    const calls: string[] = [];
+    const statement = {
+      bind: () => statement,
+      run: async () => ({ success: true }),
+    };
+    const env = {
+      LEADS_DB: {
+        prepare: (query: string) => {
+          calls.push(query);
+          return statement;
+        },
+      },
+    };
+
+    const response = await onRequestPost({
+      request: new Request('https://radeq.cz/api/leads', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          origin: 'https://attack.example',
+        },
+        body: JSON.stringify(completeLead),
+      }),
+      env,
+    });
+
+    const body = (await response.json()) as { ok: boolean; error: string };
+
+    expect(response.status).toBe(403);
+    expect(body.ok).toBe(false);
+    expect(body.error).toContain('origin');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('rejects oversized lead request bodies before parsing JSON', async () => {
+    const response = await onRequestPost({
+      request: new Request('https://radeq.cz/api/leads', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'content-length': '20000',
+        },
+        body: JSON.stringify(completeLead),
+      }),
+      env: {
+        LEADS_DB: {
+          prepare: () => {
+            throw new Error('D1 should not be called for oversized bodies');
+          },
+        },
+      },
+    });
+
+    const body = (await response.json()) as { ok: boolean; error: string };
+
+    expect(response.status).toBe(413);
+    expect(body.ok).toBe(false);
+    expect(body.error).toContain('too large');
+  });
 });

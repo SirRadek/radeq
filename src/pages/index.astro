@@ -29,7 +29,7 @@ const content = siteContent.cs;
     <HeroSection content={content.hero} />
     <StyleMatrixSimulator locale={content.layout.lang} content={content.matrix} client:load />
     <AudienceBand content={content.audience} />
-    <DemoGallery content={content.demos} client:visible={{ rootMargin: '200px' }} />
+    <DemoGallery locale={content.layout.lang} content={content.demos} client:visible={{ rootMargin: '200px' }} />
     <HandoffStandard content={content.handoff} />
     <SelectedSystems content={content.systems} />
     <ContactTerminal locale={content.layout.lang} content={content.terminal} client:load />

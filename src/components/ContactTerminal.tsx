@@ -190,10 +190,10 @@ export default function ContactTerminal({ locale, content }: Props) {
           </div>
         </form>
 
-        <aside className="brief-summary" aria-label={content.summaryAria} data-cat-platform="contact-summary">
+        <section className="brief-summary" aria-label={content.summaryAria} data-cat-platform="contact-summary">
           <h3>{content.summaryTitle}</h3>
           <pre>{summary}</pre>
-        </aside>
+        </section>
       </div>
     </section>
   );

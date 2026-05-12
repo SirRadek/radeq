@@ -8,21 +8,22 @@ import WorkflowPrototypePreview from './demo-previews/WorkflowPrototypePreview';
 
 interface Props {
   id: DemoPreviewId;
+  locale: 'cs' | 'en';
 }
 
-export default function DemoPreviewRegistry({ id }: Props) {
+export default function DemoPreviewRegistry({ id, locale }: Props) {
   switch (id) {
     case 'seo-audit':
-      return <SeoAuditPreview />;
+      return <SeoAuditPreview locale={locale} />;
     case 'workflow-prototype':
-      return <WorkflowPrototypePreview />;
+      return <WorkflowPrototypePreview locale={locale} />;
     case 'maintenance':
-      return <MaintenancePreview />;
+      return <MaintenancePreview locale={locale} />;
     case 'ai-assistant':
-      return <AiAssistantPreview />;
+      return <AiAssistantPreview locale={locale} />;
     case 'data-processing':
-      return <DataProcessingPreview />;
+      return <DataProcessingPreview locale={locale} />;
     case 'document-conversion':
-      return <DocumentConversionPreview />;
+      return <DocumentConversionPreview locale={locale} />;
   }
 }

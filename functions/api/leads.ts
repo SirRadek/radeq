@@ -1,4 +1,4 @@
-import { createLeadId, validateLeadSubmission } from '../../src/lib/leads';
+import { createLeadId, minimizeLeadContext, validateLeadSubmission } from '../../src/lib/leads';
 
 interface Env {
   LEADS_DB?: D1Database;
@@ -18,6 +18,8 @@ interface D1PreparedStatement {
   run(): Promise<{ success: boolean; error?: string }>;
 }
 
+const maxLeadRequestBytes = 16 * 1024;
+
 export async function onRequestPost(context: PagesContext) {
   const { request, env } = context;
 
@@ -35,6 +37,14 @@ export async function onRequestPost(context: PagesContext) {
     return jsonResponse({ ok: false, error: 'Expected application/json request body.' }, 415);
   }
 
+  if (!isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Request origin is not allowed.' }, 403);
+  }
+
+  if (isOversizedRequest(request)) {
+    return jsonResponse({ ok: false, error: 'Lead request body is too large.' }, 413);
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -47,7 +57,11 @@ export async function onRequestPost(context: PagesContext) {
     return jsonResponse({ ok: false, error: 'Lead validation failed.', details: result.errors }, 400);
   }
 
-  const lead = result.data;
+  const requestUrl = new URL(request.url);
+  const lead = {
+    ...result.data,
+    ...minimizeLeadContext(result.data, requestUrl.origin),
+  };
   const id = createLeadId();
   const createdAt = new Date().toISOString();
 
@@ -108,6 +122,31 @@ export function onRequestOptions() {
 
 function isJsonRequest(request: Request): boolean {
   return request.headers.get('content-type')?.toLowerCase().includes('application/json') ?? false;
+}
+
+function isAllowedOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+
+  if (!origin) {
+    return true;
+  }
+
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
+}
+
+function isOversizedRequest(request: Request): boolean {
+  const contentLength = request.headers.get('content-length');
+
+  if (!contentLength) {
+    return false;
+  }
+
+  const byteLength = Number(contentLength);
+  return Number.isFinite(byteLength) && byteLength > maxLeadRequestBytes;
 }
 
 function jsonResponse(body: unknown, status = 200): Response {

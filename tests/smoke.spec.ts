@@ -21,7 +21,16 @@ test('homepage core flow works', async ({ page }) => {
   await expect(page.locator('.matrix-control-group--styles')).toHaveCount(0);
   await expect(page.locator('.module-style-picker')).toHaveCount(1);
   await expect(page.locator('.module-style-picker .style-chip')).toHaveCount(4);
-  await expect(page.locator('.preview-mockup')).toHaveClass(/preview-mockup--service-landing/);
+  const matrix = page.locator('#matrix');
+  await expect(matrix.locator('.matrix-browser')).toBeVisible();
+  await expect(matrix.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'service-landing');
+  await expect(matrix.locator('.matrix-lifecycle-card')).toHaveCount(4);
+  await expect(matrix.getByText('Co kontrolujeme')).toBeVisible();
+  await expect(matrix.getByText('Co se může zlepšit')).toBeVisible();
+  await expect(matrix.getByText('Proč je to důležité')).toBeVisible();
+  await expect(matrix.getByText('Dlouhodobá správa')).toBeVisible();
+  await expect(matrix.locator('.preview-screen__lead-form strong')).toHaveText('Lead formulář');
+  await expect(matrix.locator('.preview-screen__metrics dt').filter({ hasText: 'Kvalita poptávky' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-motion-ready', /true|reduced/);
   await expect(page.locator('html')).toHaveAttribute('data-motion-scene', /top|matrix|section|audience|demo|handoff|systems|terminal/);
 
@@ -36,16 +45,16 @@ test('homepage core flow works', async ({ page }) => {
   await expect(page.getByText('Stav záznamů, chyby automatizace a reakční časy.')).toBeVisible();
   await expect(page.locator('.matrix-preview')).toHaveAttribute('data-module', 'admin-dashboard');
   await expect(page.locator('.matrix-preview')).toHaveAttribute('data-style', 'cyber-2036');
-  await expect(page.locator('.preview-mockup')).toHaveClass(/preview-mockup--admin-dashboard/);
-  await expect(page.locator('.preview-mockup .mockup-chart')).toHaveCount(1);
-  await expect(page.locator('.preview-mockup .mockup-queue')).toHaveCount(1);
+  await expect(matrix.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'admin-dashboard');
+  await expect(matrix.locator('.preview-screen__queue h4')).toHaveText('SLA fronta');
+  await expect(matrix.locator('.preview-screen__side-panel > strong')).toHaveText('Stav záznamů');
   await expect(page.locator('.module-style-picker')).toHaveCount(1);
   await expect(page.locator('.module-style-picker .style-chip')).toHaveCount(4);
 
   await page.getByRole('button', { name: /E-shop/ }).click();
   await expect(page.locator('.matrix-preview')).toHaveAttribute('data-module', 'eshop-offers');
-  await expect(page.locator('.preview-mockup')).toHaveClass(/preview-mockup--eshop-offers/);
-  await expect(page.locator('.preview-mockup .mockup-product')).toHaveCount(4);
+  await expect(matrix.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'eshop-offers');
+  await expect(matrix.locator('.matrix-browser-bar > span')).toHaveText('Porovnání variant');
 
   await page.getByRole('textbox', { name: 'Jméno' }).fill('Jan Siroky');
   await page.getByRole('textbox', { name: 'E-mail' }).fill('jan@example.com');

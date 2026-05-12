@@ -23,6 +23,8 @@ export interface MatrixPreset {
     label: string;
     value: string;
   }[];
+  preview: MatrixPreview;
+  lifecycle: MatrixLifecycleCard[];
   design: {
     name: string;
     layout: 'directory' | 'editorial' | 'hud' | 'workboard';
@@ -38,6 +40,30 @@ export interface MatrixPreset {
     motion: string;
     density: string;
   };
+}
+
+export interface MatrixPreview {
+  urlLabel: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  primaryAction: string;
+  secondaryAction: string;
+  metrics: {
+    label: string;
+    value: string;
+  }[];
+  checks: string[];
+  panels: {
+    label: string;
+    value: string;
+  }[];
+}
+
+export interface MatrixLifecycleCard {
+  title: string;
+  body: string;
+  items: string[];
 }
 
 export interface ModuleOption {
@@ -192,6 +218,348 @@ const moduleCopy: Record<Locale, Record<ModuleId, ModuleCopy>> = {
   },
 };
 
+const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
+  cs: {
+    'blog-docs': {
+      urlLabel: 'radeq.cz/poradna/struktura-obsahu',
+      eyebrow: 'Obsahový audit',
+      title: 'Poradna, která vede od dotazu k poptávce.',
+      body: 'Ukázka řeší navigaci v tématech, čitelnost článku, interní odkazy a místa, kde se má čtenář posunout k dalšímu kroku.',
+      primaryAction: 'Najít odpověď',
+      secondaryAction: 'Zkontrolovat SEO',
+      metrics: [
+        { label: 'Čitelnost', value: 'A-' },
+        { label: 'Interní odkazy', value: '18' },
+        { label: 'Slabá místa', value: '3' },
+      ],
+      checks: ['H1 a titulky', 'Struktura témat', 'Schema článku', 'CTA v obsahu'],
+      panels: [
+        { label: 'Obsahový cluster', value: 'Témata jsou propojená do navazující cesty.' },
+        { label: 'Vyhledávání', value: 'Snippet odpovídá tomu, co zákazník opravdu hledá.' },
+        { label: 'Další krok', value: 'Čtenář ví, kdy přejít z článku do kontaktu.' },
+      ],
+    },
+    'service-landing': {
+      urlLabel: 'radeq.cz/sluzby/poptavkova-stranka',
+      eyebrow: 'Lead formulář',
+      title: 'Landing page, která ukáže službu a kvalifikuje poptávku.',
+      body: 'Preview ukazuje první obrazovku, důkazové bloky, formulář a měření kvality poptávky místo obecné prezentace bez dalšího kroku.',
+      primaryAction: 'Poslat poptávku',
+      secondaryAction: 'Zobrazit důkazy',
+      metrics: [
+        { label: 'Kvalita poptávky', value: '82%' },
+        { label: 'CTA kliky', value: '+31%' },
+        { label: 'Rychlost', value: '1.1s' },
+      ],
+      checks: ['První sdělení', 'Lead formulář', 'Důkazové bloky', 'Měření CTA'],
+      panels: [
+        { label: 'Hero nabídka', value: 'Návštěvník hned chápe komu služba pomáhá.' },
+        { label: 'Kvalita poptávky', value: 'Formulář sbírá údaje, které zkracují první domluvu.' },
+        { label: 'Měření', value: 'Kliky a odeslání jsou připravené pro průběžnou optimalizaci.' },
+      ],
+    },
+    'admin-dashboard': {
+      urlLabel: 'app.radeq.cz/ops/prehled',
+      eyebrow: 'SLA fronta',
+      title: 'Provozní UI, které ukáže stav dřív než problém.',
+      body: 'Ukázka propojuje záznamy, automatizace, frontu úkolů a chyby tak, aby tým viděl prioritu místo lovení informací v tabulkách.',
+      primaryAction: 'Otevřít frontu',
+      secondaryAction: 'Zkontrolovat automaty',
+      metrics: [
+        { label: 'Stav záznamů', value: '128' },
+        { label: 'SLA fronta', value: '7' },
+        { label: 'Chyby automatizace', value: '2' },
+      ],
+      checks: ['Datové stavy', 'Role a odpovědnost', 'Chybové události', 'Audit změn'],
+      panels: [
+        { label: 'Fronta práce', value: 'Každý záznam má stav, vlastníka a další krok.' },
+        { label: 'Automatizace', value: 'Chyby jsou vidět dřív, než zastaví proces.' },
+        { label: 'Historie', value: 'Změny jsou dohledatelné pro správu i předání.' },
+      ],
+    },
+    'eshop-offers': {
+      urlLabel: 'radeq.cz/nabidka/balicky',
+      eyebrow: 'Porovnání variant',
+      title: 'Nabídka, která pomůže vybrat bez zahlcení.',
+      body: 'Preview ukazuje varianty, doporučení, filtr a košík tak, aby zákazník rychle poznal vhodnou volbu a provozovatel viděl slabá místa nákupu.',
+      primaryAction: 'Vybrat balíček',
+      secondaryAction: 'Porovnat varianty',
+      metrics: [
+        { label: 'Volba varianty', value: '64%' },
+        { label: 'Opuštění kroku', value: '-18%' },
+        { label: 'Dotazy před nákupem', value: '-9' },
+      ],
+      checks: ['Struktura variant', 'Cena a hodnota', 'Košík bez tření', 'Signály zájmu'],
+      panels: [
+        { label: 'Varianty', value: 'Balíčky jsou srovnatelné podle reálných rozhodovacích kritérií.' },
+        { label: 'Nákupní tok', value: 'Každý krok má jasnou akci a minimum zbytečných polí.' },
+        { label: 'Správa nabídky', value: 'Texty, ceny a měření lze dlouhodobě upravovat.' },
+      ],
+    },
+  },
+  en: {
+    'blog-docs': {
+      urlLabel: 'radeq.cz/en/guides/content-structure',
+      eyebrow: 'Content audit',
+      title: 'A guide hub that moves from question to request.',
+      body: 'The preview checks topic navigation, article readability, internal links, and the points where a reader should move to the next step.',
+      primaryAction: 'Find answer',
+      secondaryAction: 'Check SEO',
+      metrics: [
+        { label: 'Readability', value: 'A-' },
+        { label: 'Internal links', value: '18' },
+        { label: 'Weak points', value: '3' },
+      ],
+      checks: ['H1 and titles', 'Topic structure', 'Article schema', 'Content CTA'],
+      panels: [
+        { label: 'Content cluster', value: 'Topics connect into a follow-up path.' },
+        { label: 'Search', value: 'The snippet matches what the customer is actually looking for.' },
+        { label: 'Next step', value: 'The reader knows when to move from article to contact.' },
+      ],
+    },
+    'service-landing': {
+      urlLabel: 'radeq.cz/en/services/request-page',
+      eyebrow: 'Lead form',
+      title: 'A landing page that explains the service and qualifies the request.',
+      body: 'The preview shows the first viewport, proof blocks, form, and request-quality tracking instead of a generic presentation with no next step.',
+      primaryAction: 'Send request',
+      secondaryAction: 'View proof',
+      metrics: [
+        { label: 'Request quality', value: '82%' },
+        { label: 'CTA clicks', value: '+31%' },
+        { label: 'Speed', value: '1.1s' },
+      ],
+      checks: ['First message', 'Lead form', 'Proof blocks', 'CTA tracking'],
+      panels: [
+        { label: 'Hero offer', value: 'The visitor immediately understands who the service helps.' },
+        { label: 'Request quality', value: 'The form collects details that shorten the first call.' },
+        { label: 'Measurement', value: 'Clicks and submissions are ready for ongoing optimization.' },
+      ],
+    },
+    'admin-dashboard': {
+      urlLabel: 'app.radeq.cz/en/ops/overview',
+      eyebrow: 'SLA queue',
+      title: 'Operations UI that reveals status before it becomes a problem.',
+      body: 'The preview connects records, automation, task queues, and errors so the team sees priority instead of hunting information in sheets.',
+      primaryAction: 'Open queue',
+      secondaryAction: 'Check automations',
+      metrics: [
+        { label: 'Record status', value: '128' },
+        { label: 'SLA queue', value: '7' },
+        { label: 'Automation errors', value: '2' },
+      ],
+      checks: ['Data states', 'Roles and ownership', 'Error events', 'Change audit'],
+      panels: [
+        { label: 'Work queue', value: 'Every record has a status, owner, and next step.' },
+        { label: 'Automation', value: 'Errors are visible before they stop the process.' },
+        { label: 'History', value: 'Changes can be traced for maintenance and handoff.' },
+      ],
+    },
+    'eshop-offers': {
+      urlLabel: 'radeq.cz/en/offer/packages',
+      eyebrow: 'Variant comparison',
+      title: 'An offer that helps people choose without overload.',
+      body: 'The preview shows variants, recommendation, filter, and cart so customers can pick quickly and the owner can see weak purchase points.',
+      primaryAction: 'Choose package',
+      secondaryAction: 'Compare variants',
+      metrics: [
+        { label: 'Variant choice', value: '64%' },
+        { label: 'Step abandonment', value: '-18%' },
+        { label: 'Pre-sale questions', value: '-9' },
+      ],
+      checks: ['Variant structure', 'Price and value', 'Frictionless cart', 'Intent signals'],
+      panels: [
+        { label: 'Variants', value: 'Packages can be compared by real decision criteria.' },
+        { label: 'Purchase flow', value: 'Every step has a clear action and minimal unnecessary fields.' },
+        { label: 'Offer care', value: 'Copy, pricing, and measurement can be improved over time.' },
+      ],
+    },
+  },
+};
+
+const lifecycleCopy: Record<Locale, Record<ModuleId, MatrixLifecycleCard[]>> = {
+  cs: {
+    'blog-docs': [
+      {
+        title: 'Co kontrolujeme',
+        body: 'Zda obsah odpovídá dotazům lidí i vyhledávačů.',
+        items: ['struktura nadpisů', 'interní odkazy', 'schema a metadata'],
+      },
+      {
+        title: 'Co se může zlepšit',
+        body: 'Silnější tematické clustery a jasnější cesta z článku do kontaktu.',
+        items: ['doplnění chybějících témat', 'lepší CTA', 'přepis slabých snippetů'],
+      },
+      {
+        title: 'Proč je to důležité',
+        body: 'Obsah má pracovat dlouhodobě, ne jen vyplnit blog.',
+        items: ['lepší dohledatelnost', 'vyšší důvěra', 'méně opakovaných dotazů'],
+      },
+      {
+        title: 'Dlouhodobá správa',
+        body: 'Pravidelně se kontroluje výkon článků, nové dotazy a zastaralé části.',
+        items: ['měsíční obsahový audit', 'údržba odkazů', 'aktualizace textů'],
+      },
+    ],
+    'service-landing': [
+      {
+        title: 'Co kontrolujeme',
+        body: 'První sdělení, kvalitu formuláře, měření a důvěryhodnost cesty k poptávce.',
+        items: ['hero a CTA', 'lead formulář', 'rychlost a mobile'],
+      },
+      {
+        title: 'Co se může zlepšit',
+        body: 'Méně vágních tvrzení, lepší důkazy a kratší cesta ke kvalifikované poptávce.',
+        items: ['konkrétnější copy', 'proof bloky', 'měření kliků'],
+      },
+      {
+        title: 'Proč je to důležité',
+        body: 'Web má šetřit čas na první domluvě a posílat jasnější poptávky.',
+        items: ['méně špatných leadů', 'rychlejší rozhodnutí', 'lepší priorita práce'],
+      },
+      {
+        title: 'Dlouhodobá správa',
+        body: 'Po spuštění se ladí texty, formulář, měření a slabá místa podle reálných dat.',
+        items: ['kontrola konverzí', 'úpravy formuláře', 'obsahové iterace'],
+      },
+    ],
+    'admin-dashboard': [
+      {
+        title: 'Co kontrolujeme',
+        body: 'Stavy dat, frontu práce, chyby automatizací a odpovědnost týmu.',
+        items: ['stav záznamů', 'SLA fronta', 'audit změn'],
+      },
+      {
+        title: 'Co se může zlepšit',
+        body: 'Zkrácení ruční kontroly, jasnější priority a méně skrytých výpadků.',
+        items: ['lepší filtry', 'upozornění', 'role vlastníků'],
+      },
+      {
+        title: 'Proč je to důležité',
+        body: 'Interní UI má chránit provoz před chaosem a zpožděním.',
+        items: ['rychlejší reakce', 'méně ztracených úkolů', 'kontrola automatů'],
+      },
+      {
+        title: 'Dlouhodobá správa',
+        body: 'Dashboard se vyvíjí podle procesu, nových stavů a týmových pravidel.',
+        items: ['údržba dat', 'revize workflow', 'report změn'],
+      },
+    ],
+    'eshop-offers': [
+      {
+        title: 'Co kontrolujeme',
+        body: 'Strukturu nabídky, porovnání variant, košík a signály nákupního záměru.',
+        items: ['varianty a ceny', 'košík', 'měření opuštění'],
+      },
+      {
+        title: 'Co se může zlepšit',
+        body: 'Srozumitelnější balíčky, menší váhání a kratší objednávkový tok.',
+        items: ['lepší popis hodnoty', 'doporučená volba', 'méně kroků'],
+      },
+      {
+        title: 'Proč je to důležité',
+        body: 'Nabídka má pomáhat vybrat, ne jen ukázat seznam možností.',
+        items: ['rychlejší výběr', 'méně dotazů', 'vyšší důvěra'],
+      },
+      {
+        title: 'Dlouhodobá správa',
+        body: 'Nabídka se průběžně ladí podle dotazů, skladby objednávek a sezóny.',
+        items: ['úpravy cen', 'A/B copy', 'kontrola konverzí'],
+      },
+    ],
+  },
+  en: {
+    'blog-docs': [
+      {
+        title: 'What we check',
+        body: 'Whether content answers real questions for people and search engines.',
+        items: ['heading structure', 'internal links', 'schema and metadata'],
+      },
+      {
+        title: 'What can improve',
+        body: 'Stronger topic clusters and a clearer path from article to contact.',
+        items: ['missing topics', 'better CTA', 'snippet rewrites'],
+      },
+      {
+        title: 'Why it matters',
+        body: 'Content should keep working over time, not just fill a blog.',
+        items: ['better discovery', 'more trust', 'fewer repeated questions'],
+      },
+      {
+        title: 'Long-term care',
+        body: 'Article performance, new questions, and outdated sections are reviewed regularly.',
+        items: ['monthly content audit', 'link care', 'copy updates'],
+      },
+    ],
+    'service-landing': [
+      {
+        title: 'What we check',
+        body: 'The first message, form quality, measurement, and trust in the request path.',
+        items: ['hero and CTA', 'lead form', 'speed and mobile'],
+      },
+      {
+        title: 'What can improve',
+        body: 'Less vague copy, stronger proof, and a shorter path to a qualified request.',
+        items: ['specific copy', 'proof blocks', 'click tracking'],
+      },
+      {
+        title: 'Why it matters',
+        body: 'The site should save time on the first call and send clearer requests.',
+        items: ['fewer bad leads', 'faster decisions', 'better work priority'],
+      },
+      {
+        title: 'Long-term care',
+        body: 'After launch, copy, form fields, tracking, and weak points are tuned from real data.',
+        items: ['conversion checks', 'form tuning', 'content iterations'],
+      },
+    ],
+    'admin-dashboard': [
+      {
+        title: 'What we check',
+        body: 'Data states, the work queue, automation errors, and team ownership.',
+        items: ['record status', 'SLA queue', 'change audit'],
+      },
+      {
+        title: 'What can improve',
+        body: 'Less manual checking, clearer priority, and fewer hidden failures.',
+        items: ['better filters', 'alerts', 'owner roles'],
+      },
+      {
+        title: 'Why it matters',
+        body: 'Internal UI should protect operations from chaos and delay.',
+        items: ['faster response', 'fewer lost tasks', 'automation control'],
+      },
+      {
+        title: 'Long-term care',
+        body: 'The dashboard evolves with the process, new states, and team rules.',
+        items: ['data upkeep', 'workflow review', 'change report'],
+      },
+    ],
+    'eshop-offers': [
+      {
+        title: 'What we check',
+        body: 'Offer structure, variant comparison, cart friction, and buying-intent signals.',
+        items: ['variants and pricing', 'cart', 'abandonment tracking'],
+      },
+      {
+        title: 'What can improve',
+        body: 'Clearer packages, less hesitation, and a shorter order path.',
+        items: ['better value copy', 'recommended option', 'fewer steps'],
+      },
+      {
+        title: 'Why it matters',
+        body: 'An offer should help people choose, not just list options.',
+        items: ['faster selection', 'fewer questions', 'more trust'],
+      },
+      {
+        title: 'Long-term care',
+        body: 'The offer is tuned from questions, order mix, and seasonality.',
+        items: ['pricing updates', 'A/B copy', 'conversion checks'],
+      },
+    ],
+  },
+};
+
 const epochTokens: Record<EpochId, MatrixPreset['tokens']> = {
   'retro-1996': {
     accent: '#39ff14',
@@ -323,6 +691,8 @@ export function buildMatrixPresets(locale: Locale = defaultLocale): MatrixPreset
       complexity: complexityByEpoch[epochId],
       proofTag: copy[moduleId].proofTag,
       proofPoints: copy[moduleId].proofPoints,
+      preview: modulePreview[locale][moduleId],
+      lifecycle: lifecycleCopy[locale][moduleId],
       design: epochDesign[locale][epochId],
       tokens: epochTokens[epochId],
     })),

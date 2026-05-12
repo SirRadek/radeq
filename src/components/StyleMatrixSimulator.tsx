@@ -106,6 +106,9 @@ export default function StyleMatrixSimulator({ locale, content }: Props) {
             <p className="preview-style-name">{preset.design.name}</p>
             <h3>{preset.headline}</h3>
             <p className="preview-lead">{preset.lead}</p>
+            <a href="#terminal" className="preview-cta">
+              {preset.cta}
+            </a>
           </div>
           <dl className="preview-proof">
             {preset.proofPoints.map((point) => (
@@ -115,81 +118,229 @@ export default function StyleMatrixSimulator({ locale, content }: Props) {
               </div>
             ))}
           </dl>
-          <PreviewMockup preset={preset} moduleId={moduleId} />
+          <div className="matrix-browser">
+            <div className="matrix-browser-bar">
+              <div className="matrix-browser-url">
+                <span aria-hidden="true" />
+                <strong>{preset.preview.urlLabel}</strong>
+              </div>
+              <span>{preset.preview.eyebrow}</span>
+            </div>
+            <PreviewMockup preset={preset} moduleId={moduleId} locale={locale} />
+          </div>
+          <div className="matrix-lifecycle" aria-label={locale === 'cs' ? 'Kontrolní rámec ukázky' : 'Preview review framework'}>
+            {preset.lifecycle.map((card) => (
+              <section key={card.title} className="matrix-lifecycle-card">
+                <h4>{card.title}</h4>
+                <p>{card.body}</p>
+                <ul>
+                  {card.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
           <ul className="preview-detail-list">
             {preset.design.details.map((detail) => (
               <li key={detail}>{detail}</li>
             ))}
           </ul>
-          <a href="#terminal">{preset.cta}</a>
         </div>
       </div>
     </section>
   );
 }
 
-function PreviewMockup({ preset, moduleId }: { preset: MatrixPreset; moduleId: ModuleId }) {
-  const className = `preview-mockup preview-mockup--${preset.design.layout} preview-mockup--${moduleId}`;
+function PreviewMockup({ preset, moduleId, locale }: { preset: MatrixPreset; moduleId: ModuleId; locale: Locale }) {
+  const preview = preset.preview;
+  const className = `preview-screen preview-screen--${preset.design.layout} preview-screen--${moduleId}`;
+  const labels = previewLabels[locale];
 
   if (moduleId === 'blog-docs') {
     return (
-      <div className={className} aria-hidden="true">
-        <span className="mockup-brand"></span>
-        <span className="mockup-search"></span>
-        <span className="mockup-topic"></span>
-        <span className="mockup-topic"></span>
-        <span className="mockup-feature"></span>
-        <span className="mockup-toc"></span>
-        <span className="mockup-article"></span>
-        <span className="mockup-article"></span>
-        <span className="mockup-article"></span>
-        <span className="mockup-related"></span>
+      <div className={className} data-preview-screen data-module={moduleId}>
+        <PreviewHeader preset={preset} nav={labels.blogNav} />
+        <section className="preview-screen__hero">
+          <p>{preview.eyebrow}</p>
+          <h4>{preview.title}</h4>
+          <span>{preview.body}</span>
+          <PreviewActions preview={preview} />
+        </section>
+        <aside className="preview-screen__side-panel">
+          <strong>{labels.seoMap}</strong>
+          <PreviewChecks checks={preview.checks} />
+        </aside>
+        <PreviewMetrics metrics={preview.metrics} />
+        <PreviewPanels panels={preview.panels} />
       </div>
     );
   }
 
   if (moduleId === 'service-landing') {
     return (
-      <div className={className} aria-hidden="true">
-        <span className="mockup-brand"></span>
-        <span className="mockup-nav"></span>
-        <span className="mockup-hero"></span>
-        <span className="mockup-proof"></span>
-        <span className="mockup-proof"></span>
-        <span className="mockup-proof"></span>
-        <span className="mockup-form"></span>
-        <span className="mockup-cta"></span>
-        <span className="mockup-trust"></span>
+      <div className={className} data-preview-screen data-module={moduleId}>
+        <PreviewHeader preset={preset} nav={labels.serviceNav} />
+        <section className="preview-screen__hero">
+          <p>{preview.eyebrow}</p>
+          <h4>{preview.title}</h4>
+          <span>{preview.body}</span>
+          <PreviewActions preview={preview} />
+        </section>
+        <aside className="preview-screen__lead-form">
+          <strong>{preview.eyebrow}</strong>
+          {labels.leadFormFields.map((field) => (
+            <label key={field}>{field}</label>
+          ))}
+        </aside>
+        <PreviewMetrics metrics={preview.metrics} />
+        <PreviewPanels panels={preview.panels} />
       </div>
     );
   }
 
   if (moduleId === 'admin-dashboard') {
     return (
-      <div className={className} aria-hidden="true">
-        <span className="mockup-sidebar"></span>
-        <span className="mockup-metric"></span>
-        <span className="mockup-metric"></span>
-        <span className="mockup-metric"></span>
-        <span className="mockup-chart"></span>
-        <span className="mockup-queue"></span>
-        <span className="mockup-table"></span>
-        <span className="mockup-alert"></span>
+      <div className={className} data-preview-screen data-module={moduleId}>
+        <PreviewHeader preset={preset} nav={labels.dashboardNav} />
+        <PreviewMetrics metrics={preview.metrics} />
+        <section className="preview-screen__queue">
+          <h4>{preview.metrics[1]?.label}</h4>
+          <PreviewChecks checks={preview.checks} />
+        </section>
+        <aside className="preview-screen__side-panel">
+          <strong>{preview.metrics[0]?.label}</strong>
+          <PreviewPanels panels={preview.panels} />
+        </aside>
+        <div className="preview-screen__table" aria-label={preview.title}>
+          {labels.dashboardRows.map((row) => (
+            <span key={row}>{row}</span>
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={className} aria-hidden="true">
-      <span className="mockup-brand"></span>
-      <span className="mockup-filter"></span>
-      <span className="mockup-product"></span>
-      <span className="mockup-product"></span>
-      <span className="mockup-product"></span>
-      <span className="mockup-product"></span>
-      <span className="mockup-compare"></span>
-      <span className="mockup-cart"></span>
-      <span className="mockup-badge"></span>
+    <div className={className} data-preview-screen data-module={moduleId}>
+      <PreviewHeader preset={preset} nav={labels.offerNav} />
+      <section className="preview-screen__hero">
+        <p>{preview.eyebrow}</p>
+        <h4>{preview.title}</h4>
+        <span>{preview.body}</span>
+        <PreviewActions preview={preview} />
+      </section>
+      <PreviewMetrics metrics={preview.metrics} />
+      <section className="preview-screen__offer-grid">
+        {labels.offers.map((offer, index) => (
+          <article key={offer.title} className={index === 1 ? 'is-featured' : undefined}>
+            <strong>{offer.title}</strong>
+            <span>{offer.body}</span>
+          </article>
+        ))}
+      </section>
+      <PreviewPanels panels={preview.panels} />
+    </div>
+  );
+}
+
+const previewLabels: Record<
+  Locale,
+  {
+    blogNav: string[];
+    serviceNav: string[];
+    dashboardNav: string[];
+    offerNav: string[];
+    seoMap: string;
+    leadFormFields: string[];
+    dashboardRows: string[];
+    offers: { title: string; body: string }[];
+  }
+> = {
+  cs: {
+    blogNav: ['Témata', 'Návody', 'Kontakt'],
+    serviceNav: ['Služba', 'Důkazy', 'Kontakt'],
+    dashboardNav: ['Inbox', 'Automaty', 'Report'],
+    offerNav: ['Varianty', 'Srovnání', 'Objednávka'],
+    seoMap: 'SEO mapa',
+    leadFormFields: ['Typ projektu', 'Rozpočet / rozsah', 'Priorita kontaktu'],
+    dashboardRows: ['Lead #204', 'čeká na odpověď', 'Automat emailu', 'vyžaduje kontrolu'],
+    offers: [
+      { title: 'Start', body: 'rychlé spuštění' },
+      { title: 'Growth', body: 'doporučená volba' },
+      { title: 'Care', body: 'dlouhodobá správa' },
+    ],
+  },
+  en: {
+    blogNav: ['Topics', 'Guides', 'Contact'],
+    serviceNav: ['Service', 'Proof', 'Contact'],
+    dashboardNav: ['Inbox', 'Automations', 'Report'],
+    offerNav: ['Variants', 'Comparison', 'Order'],
+    seoMap: 'SEO map',
+    leadFormFields: ['Project type', 'Budget / scope', 'Contact priority'],
+    dashboardRows: ['Lead #204', 'waiting for reply', 'Email automation', 'needs review'],
+    offers: [
+      { title: 'Start', body: 'fast launch' },
+      { title: 'Growth', body: 'recommended option' },
+      { title: 'Care', body: 'long-term care' },
+    ],
+  },
+};
+
+function PreviewHeader({ preset, nav }: { preset: MatrixPreset; nav: string[] }) {
+  return (
+    <header className="preview-screen__header">
+      <strong>{preset.title}</strong>
+      <nav aria-label={preset.title}>
+        {nav.map((item) => (
+          <span key={item}>{item}</span>
+        ))}
+      </nav>
+    </header>
+  );
+}
+
+function PreviewActions({ preview }: { preview: MatrixPreset['preview'] }) {
+  return (
+    <div className="preview-screen__actions">
+      <button type="button">{preview.primaryAction}</button>
+      <button type="button">{preview.secondaryAction}</button>
+    </div>
+  );
+}
+
+function PreviewMetrics({ metrics }: { metrics: MatrixPreset['preview']['metrics'] }) {
+  return (
+    <dl className="preview-screen__metrics">
+      {metrics.map((metric) => (
+        <div key={metric.label}>
+          <dt>{metric.label}</dt>
+          <dd>{metric.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function PreviewChecks({ checks }: { checks: string[] }) {
+  return (
+    <ul className="preview-screen__checks">
+      {checks.map((check) => (
+        <li key={check}>{check}</li>
+      ))}
+    </ul>
+  );
+}
+
+function PreviewPanels({ panels }: { panels: MatrixPreset['preview']['panels'] }) {
+  return (
+    <div className="preview-screen__panels">
+      {panels.map((panel) => (
+        <article key={panel.label}>
+          <strong>{panel.label}</strong>
+          <span>{panel.value}</span>
+        </article>
+      ))}
     </div>
   );
 }

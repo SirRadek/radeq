@@ -228,9 +228,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Najít odpověď',
       secondaryAction: 'Zkontrolovat SEO',
       metrics: [
-        { label: 'Čitelnost', value: 'A-' },
-        { label: 'Interní odkazy', value: '18' },
-        { label: 'Slabá místa', value: '3' },
+        { label: 'Čitelnost', value: 'Zpřesnit odpověď' },
+        { label: 'Interní odkazy', value: 'Propojit témata' },
+        { label: 'Slabá místa', value: 'Najít mezery' },
       ],
       checks: ['H1 a titulky', 'Struktura témat', 'Schema článku', 'CTA v obsahu'],
       panels: [
@@ -247,9 +247,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Poslat poptávku',
       secondaryAction: 'Zobrazit důkazy',
       metrics: [
-        { label: 'Kvalita poptávky', value: '82%' },
-        { label: 'CTA kliky', value: '+31%' },
-        { label: 'Rychlost', value: '1.1s' },
+        { label: 'Kvalita poptávky', value: 'Zpřesnit zadání' },
+        { label: 'CTA kliky', value: 'Zvýšit reakci' },
+        { label: 'Rychlost', value: 'Zrychlit první dojem' },
       ],
       checks: ['První sdělení', 'Lead formulář', 'Důkazové bloky', 'Měření CTA'],
       panels: [
@@ -266,9 +266,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Otevřít frontu',
       secondaryAction: 'Zkontrolovat automaty',
       metrics: [
-        { label: 'Stav záznamů', value: '128' },
-        { label: 'SLA fronta', value: '7' },
-        { label: 'Chyby automatizace', value: '2' },
+        { label: 'Stav záznamů', value: 'Zpřehlednit tok' },
+        { label: 'SLA fronta', value: 'Zkrátit čekání' },
+        { label: 'Chyby automatizace', value: 'Odhalit výpadky' },
       ],
       checks: ['Datové stavy', 'Role a odpovědnost', 'Chybové události', 'Audit změn'],
       panels: [
@@ -285,9 +285,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Vybrat balíček',
       secondaryAction: 'Porovnat varianty',
       metrics: [
-        { label: 'Volba varianty', value: '64%' },
-        { label: 'Opuštění kroku', value: '-18%' },
-        { label: 'Dotazy před nákupem', value: '-9' },
+        { label: 'Volba varianty', value: 'Zvýšit volbu varianty' },
+        { label: 'Opuštění kroku', value: 'Snížit opuštění kroku' },
+        { label: 'Dotazy před nákupem', value: 'Snížit dotazy před nákupem' },
       ],
       checks: ['Struktura variant', 'Cena a hodnota', 'Košík bez tření', 'Signály zájmu'],
       panels: [
@@ -306,9 +306,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Find answer',
       secondaryAction: 'Check SEO',
       metrics: [
-        { label: 'Readability', value: 'A-' },
-        { label: 'Internal links', value: '18' },
-        { label: 'Weak points', value: '3' },
+        { label: 'Readability', value: 'Clarify the answer' },
+        { label: 'Internal links', value: 'Connect topics' },
+        { label: 'Weak points', value: 'Find gaps' },
       ],
       checks: ['H1 and titles', 'Topic structure', 'Article schema', 'Content CTA'],
       panels: [
@@ -325,9 +325,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Send request',
       secondaryAction: 'View proof',
       metrics: [
-        { label: 'Request quality', value: '82%' },
-        { label: 'CTA clicks', value: '+31%' },
-        { label: 'Speed', value: '1.1s' },
+        { label: 'Request quality', value: 'Clarify the brief' },
+        { label: 'CTA clicks', value: 'Increase response' },
+        { label: 'Speed', value: 'Improve first impression' },
       ],
       checks: ['First message', 'Lead form', 'Proof blocks', 'CTA tracking'],
       panels: [
@@ -344,9 +344,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Open queue',
       secondaryAction: 'Check automations',
       metrics: [
-        { label: 'Record status', value: '128' },
-        { label: 'SLA queue', value: '7' },
-        { label: 'Automation errors', value: '2' },
+        { label: 'Record status', value: 'Clarify the flow' },
+        { label: 'SLA queue', value: 'Reduce waiting' },
+        { label: 'Automation errors', value: 'Reveal failures' },
       ],
       checks: ['Data states', 'Roles and ownership', 'Error events', 'Change audit'],
       panels: [
@@ -363,9 +363,9 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       primaryAction: 'Choose package',
       secondaryAction: 'Compare variants',
       metrics: [
-        { label: 'Variant choice', value: '64%' },
-        { label: 'Step abandonment', value: '-18%' },
-        { label: 'Pre-sale questions', value: '-9' },
+        { label: 'Variant choice', value: 'Increase variant choice' },
+        { label: 'Step abandonment', value: 'Reduce step abandonment' },
+        { label: 'Pre-sale questions', value: 'Reduce pre-sale questions' },
       ],
       checks: ['Variant structure', 'Price and value', 'Frictionless cart', 'Intent signals'],
       panels: [
@@ -464,7 +464,7 @@ const lifecycleCopy: Record<Locale, Record<ModuleId, MatrixLifecycleCard[]>> = {
       {
         title: 'Dlouhodobá správa',
         body: 'Nabídka se průběžně ladí podle dotazů, skladby objednávek a sezóny.',
-        items: ['úpravy cen', 'A/B copy', 'kontrola konverzí'],
+        items: ['úpravy cen', 'test copy', 'kontrola konverzí'],
       },
     ],
   },

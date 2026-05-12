@@ -264,11 +264,11 @@ const previewLabels: Record<
     offerNav: ['Varianty', 'Srovnání', 'Objednávka'],
     seoMap: 'SEO mapa',
     leadFormFields: ['Typ projektu', 'Rozpočet / rozsah', 'Priorita kontaktu'],
-    dashboardRows: ['Lead #204', 'čeká na odpověď', 'Automat emailu', 'vyžaduje kontrolu'],
+    dashboardRows: ['Nová poptávka', 'čeká na odpověď', 'Automat e-mailu', 'vyžaduje kontrolu'],
     offers: [
-      { title: 'Start', body: 'rychlé spuštění' },
-      { title: 'Growth', body: 'doporučená volba' },
-      { title: 'Care', body: 'dlouhodobá správa' },
+      { title: 'Zjednodušit výběr', body: 'méně váhání' },
+      { title: 'Doporučit variantu', body: 'jasnější rozhodnutí' },
+      { title: 'Napojit správu', body: 'průběžné úpravy' },
     ],
   },
   en: {
@@ -278,11 +278,11 @@ const previewLabels: Record<
     offerNav: ['Variants', 'Comparison', 'Order'],
     seoMap: 'SEO map',
     leadFormFields: ['Project type', 'Budget / scope', 'Contact priority'],
-    dashboardRows: ['Lead #204', 'waiting for reply', 'Email automation', 'needs review'],
+    dashboardRows: ['New request', 'waiting for reply', 'Email automation', 'needs review'],
     offers: [
-      { title: 'Start', body: 'fast launch' },
-      { title: 'Growth', body: 'recommended option' },
-      { title: 'Care', body: 'long-term care' },
+      { title: 'Simplify choice', body: 'less hesitation' },
+      { title: 'Recommend variant', body: 'clearer decision' },
+      { title: 'Connect care', body: 'ongoing updates' },
     ],
   },
 };

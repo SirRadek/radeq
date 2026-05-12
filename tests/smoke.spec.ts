@@ -55,6 +55,14 @@ test('homepage core flow works', async ({ page }) => {
   await expect(page.locator('.matrix-preview')).toHaveAttribute('data-module', 'eshop-offers');
   await expect(matrix.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'eshop-offers');
   await expect(matrix.locator('.matrix-browser-bar > span')).toHaveText('Porovnání variant');
+  await expect(matrix.locator('.preview-screen__metrics dd')).toContainText([
+    'Zvýšit volbu varianty',
+    'Snížit opuštění kroku',
+    'Snížit dotazy před nákupem',
+  ]);
+  await expect(matrix.locator('.preview-screen__metrics')).not.toContainText(/64%|-18%|-9/);
+  await expect(matrix.locator('.preview-screen__offer-grid')).not.toContainText(/Start|Growth|Care/);
+  await expect(matrix.getByText('Doporučit variantu')).toBeVisible();
 
   await page.getByRole('textbox', { name: 'Jméno' }).fill('Jan Siroky');
   await page.getByRole('textbox', { name: 'E-mail' }).fill('jan@example.com');

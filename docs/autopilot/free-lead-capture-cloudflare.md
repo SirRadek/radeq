@@ -86,6 +86,26 @@ LEADS_DB
 /api/leads
 ```
 
+## Production Abuse Gate
+
+The code-level guards reject cross-origin browser posts and oversized payloads, but the production zone should also rate-limit the public lead endpoint before the request reaches the Pages Function. Add this in Cloudflare WAF or Rate Limiting Rules for the production zone.
+
+Recommended first rule:
+
+```text
+(http.request.uri.path eq "/api/leads" and http.request.method eq "POST")
+```
+
+Start with a conservative challenge/block threshold such as 5 requests per 60 seconds per source IP, with a 10 minute mitigation timeout. For a custom domain, scope the rule to that host as well. Review Cloudflare Security Events after launch and tighten or relax the threshold based on real submissions.
+
+Production verification:
+
+- Submit one valid lead and confirm `201` plus one D1 row.
+- Burst more than the configured threshold from a test client and confirm Cloudflare mitigation before D1 row growth.
+- Confirm the application fallback still shows the stored error text for normal API failures.
+
+This gate is intentionally documented here instead of committed as remote state because Cloudflare account IDs, zone IDs, and rule IDs should not be stored in the repo.
+
 ## Local Function Test
 
 Astro preview serves the static build, but it does not emulate Cloudflare Pages Functions. For the API, use Wrangler Pages dev after building:

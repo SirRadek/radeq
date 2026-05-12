@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 test('homepage core flow works', async ({ page }) => {
   await page.goto('/');
@@ -94,6 +95,80 @@ test('core panel keeps decorative fallback clipped on tablet', async ({ page }) 
   await expect(page.locator('.core-panel')).toHaveCSS('overflow', 'hidden');
 });
 
+test('contact terminal keeps required fields native-validatable', async ({ page }) => {
+  await page.goto('/');
+
+  const form = page.locator('#terminal form');
+  await expect(form.locator('input[required], select[required], textarea[required]')).toHaveCount(4);
+  await expect(form).toHaveJSProperty('noValidate', false);
+  expect(await form.evaluate((node: HTMLFormElement) => node.checkValidity())).toBe(false);
+
+  await fillContactTerminal(page);
+
+  expect(await form.evaluate((node: HTMLFormElement) => node.checkValidity())).toBe(true);
+});
+
+test('contact terminal shows submit progress and stores API success', async ({ page }) => {
+  let requestPayload: Record<string, unknown> | null = null;
+  let releaseResponse: () => void = () => {};
+  const responseGate = new Promise<void>((resolve) => {
+    releaseResponse = resolve;
+  });
+
+  await page.route('**/api/leads', async (route) => {
+    requestPayload = route.request().postDataJSON() as Record<string, unknown>;
+    await responseGate;
+    await route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, leadId: 'lead_test_1234' }),
+    });
+  });
+
+  await page.goto('/');
+  await fillContactTerminal(page);
+
+  const terminal = page.locator('#terminal');
+  const submitButton = terminal.locator('button[type="submit"]');
+  await submitButton.click();
+
+  await expect(submitButton).toBeDisabled();
+  await expect(submitButton).toHaveText(/Odesílám|Sending/);
+  await expect(terminal.locator('.terminal-status')).toContainText(/Odesílám|Sending/);
+  releaseResponse();
+  await expect(terminal.locator('.terminal-status')).toContainText('lead_test_1234');
+  await expect(submitButton).toBeEnabled();
+  expect(requestPayload).toMatchObject({
+    name: 'Jan Siroky',
+    email: 'jan@example.com',
+    source_path: '/',
+    referrer: '',
+    locale: 'cs',
+  });
+});
+
+test('contact terminal surfaces API validation failures', async ({ page }) => {
+  await page.route('**/api/leads', async (route) => {
+    await route.fulfill({
+      status: 400,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: false,
+        error: 'Lead validation failed.',
+        details: ['Missing required field: message'],
+      }),
+    });
+  });
+
+  await page.goto('/');
+  await fillContactTerminal(page);
+  await page.locator('#terminal button[type="submit"]').click();
+
+  await expect(page.locator('#terminal .terminal-status')).toContainText(
+    'Lead validation failed. Missing required field: message',
+  );
+});
+
 test('interactive project gallery switches one shared working preview', async ({ page }) => {
   await page.goto('/');
 
@@ -186,7 +261,9 @@ test('3D cat launch is hydrated for an immediate first-viewport click', async ({
 
   await page.getByRole('button', { name: /kočičku|cat/i }).click();
 
-  await expect(page.locator('.core-canvas canvas')).toBeVisible({ timeout: 10_000 });
+  const canvas = page.locator('.core-canvas canvas');
+  await expect(canvas).toBeVisible({ timeout: 10_000 });
+  await expect.poll(async () => canvasHasPaintedPixels(canvas), { timeout: 5_000 }).toBe(true);
   await expect(page.locator('.core-canvas')).toHaveAttribute('data-mascot-state', /idle|watching/);
 });
 
@@ -199,3 +276,43 @@ test('3D cat launch respects reduced motion without leaving a blank panel', asyn
   await expect(page.locator('.core-canvas canvas')).toHaveCount(0);
   await expect(page.locator('.core-load-state')).toContainText(/motion|pohyb/i);
 });
+
+async function fillContactTerminal(page: Page) {
+  const terminal = page.locator('#terminal');
+  await expect(page.locator('#matrix')).toHaveAttribute('data-hydrated', 'true', { timeout: 15_000 });
+
+  const nameField = terminal.getByRole('textbox', { name: /Jméno|Name/ });
+  const emailField = terminal.getByRole('textbox', { name: /E-mail|Email/ });
+  const typeField = terminal.getByRole('combobox', { name: /Typ projektu|Project type/ });
+  const messageField = terminal.getByRole('textbox', { name: /Zpráva|Message/ });
+
+  await nameField.fill('Jan Siroky');
+  await emailField.fill('jan@example.com');
+  await typeField.selectOption({ index: 1 });
+  await messageField.fill('Need a tested lead capture flow.');
+
+  await expect(nameField).toHaveValue('Jan Siroky');
+  await expect(emailField).toHaveValue('jan@example.com');
+  await expect(typeField).not.toHaveValue('');
+  await expect(messageField).toHaveValue('Need a tested lead capture flow.');
+}
+
+async function canvasHasPaintedPixels(canvas: Locator) {
+  const screenshot = await canvas.screenshot();
+  const { data } = await sharp(screenshot)
+    .resize(32, 32, { fit: 'fill' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  for (let index = 0; index < data.length; index += 4) {
+    const red = data[index] ?? 0;
+    const green = data[index + 1] ?? 0;
+    const blue = data[index + 2] ?? 0;
+    const alpha = data[index + 3] ?? 0;
+
+    if (alpha > 0 && red + green + blue > 8) return true;
+  }
+
+  return false;
+}

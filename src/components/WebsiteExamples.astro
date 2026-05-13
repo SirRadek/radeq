@@ -1,0 +1,190 @@
+---
+import type { Locale } from '../data/locales';
+import {
+  getEpochOptions,
+  getMatrixExamplePath,
+  getModuleOptions,
+  type EpochId,
+  type ModuleId,
+} from '../data/styleMatrix';
+
+interface Props {
+  locale: Locale;
+}
+
+const websiteExampleCopy: Record<
+  Locale,
+  {
+    sectionCode: string;
+    title: string;
+    lead: string;
+    openLabel: string;
+    stylesLabel: string;
+    pointLabels: { check: string; improve: string; care: string };
+    cards: Record<ModuleId, { type: string; body: string; check: string; improve: string; care: string }>;
+  }
+> = {
+  cs: {
+    sectionCode: '',
+    title: 'Ukázky webů podle použití.',
+    lead:
+      'V popředí jsou jen modelové webovky: e-shop, blog, workflow a admin. Každý typ má čtyři styly a vlastní detail s reálným rozložením UI.',
+    openLabel: 'Otevřít ukázku',
+    stylesLabel: 'Styly',
+    pointLabels: {
+      check: 'Co kontrolujeme',
+      improve: 'Co se může zlepšit',
+      care: 'Dlouhodobá správa',
+    },
+    cards: {
+      'eshop-offers': {
+        type: 'E-shop',
+        body: 'Produktový layout s variantami, filtrem, porovnáním a objednávkovým krokem.',
+        check: 'Varianty, cenu, hodnotu, košík a dotazy před nákupem.',
+        improve: 'Snížíme dotazy před nákupem, zkusíme zvýšit volbu varianty.',
+        care: 'Správa nabídky, textů, sezónních úprav a slabých míst objednávky.',
+      },
+      'blog-docs': {
+        type: 'Blog',
+        body: 'Poradna, která dává článkům strukturu, interní odkazy a jasný další krok.',
+        check: 'Témata, titulky, čitelnost, schema a cestu z článku do kontaktu.',
+        improve: 'Zkusíme zkrátit hledání odpovědi a lépe propojit související obsah.',
+        care: 'Obsahový audit, aktualizace starých článků a údržba interních odkazů.',
+      },
+      'service-landing': {
+        type: 'Workflow',
+        body: 'Poptávkový tok, který vede od prvního zájmu přes formulář až k předání.',
+        check: 'První sdělení, volbu situace, formulář, potvrzení a předání.',
+        improve: 'Zpřesníme zadání a odstraníme místa, kde lidé nevědí, co dál.',
+        care: 'Průběžné ladění kroků, textů, polí formuláře a navazující správy.',
+      },
+      'admin-dashboard': {
+        type: 'Správa',
+        body: 'Admin rozhraní pro obsah, požadavky, stavy, role a historii změn.',
+        check: 'Datové stavy, role, frontu úprav, chyby automatizací a audit.',
+        improve: 'Zkusíme zkrátit ruční kontrolu a zpřehlednit, kdo řeší další krok.',
+        care: 'Údržba stavů, přístupů, workflow pravidel a reportů pro předání.',
+      },
+    },
+  },
+  en: {
+    sectionCode: '',
+    title: 'Website examples by use case.',
+    lead:
+      'The foreground examples are website-only: shop, blog, workflow, and admin. Each type has four styles and a detail page with a real UI layout.',
+    openLabel: 'Open example',
+    stylesLabel: 'Styles',
+    pointLabels: {
+      check: 'What we check',
+      improve: 'What can improve',
+      care: 'Long-term care',
+    },
+    cards: {
+      'eshop-offers': {
+        type: 'Shop',
+        body: 'A product layout with variants, filters, comparison, and an order step.',
+        check: 'Variants, price, value, cart friction, and pre-sale questions.',
+        improve: 'We can reduce pre-sale questions and try to increase variant choice.',
+        care: 'Offer management, copy updates, seasonal changes, and weak purchase points.',
+      },
+      'blog-docs': {
+        type: 'Blog',
+        body: 'A guide hub with structure, internal links, and a clear next step.',
+        check: 'Topics, headings, readability, schema, and the path from article to contact.',
+        improve: 'We can shorten answer discovery and connect related content better.',
+        care: 'Content audits, old-article updates, and internal link maintenance.',
+      },
+      'service-landing': {
+        type: 'Workflow',
+        body: 'A request flow from first interest through the form to handoff.',
+        check: 'First message, situation choice, form, confirmation, and handoff.',
+        improve: 'We can clarify the brief and remove places where people do not know the next step.',
+        care: 'Ongoing tuning of steps, copy, form fields, and follow-up management.',
+      },
+      'admin-dashboard': {
+        type: 'Admin',
+        body: 'A management interface for content, requests, states, roles, and change history.',
+        check: 'Data states, roles, edit queue, automation errors, and audit history.',
+        improve: 'We can reduce manual checking and clarify who owns the next step.',
+        care: 'State upkeep, access management, workflow rules, and handoff reports.',
+      },
+    },
+  },
+};
+
+const { locale } = Astro.props;
+const moduleOptions = getModuleOptions(locale);
+const epochOptions = getEpochOptions(locale);
+const catalogOrder: ModuleId[] = ['eshop-offers', 'blog-docs', 'service-landing', 'admin-dashboard'];
+const defaultStyleByModule: Record<ModuleId, EpochId> = {
+  'eshop-offers': 'retro-1996',
+  'blog-docs': 'modern',
+  'service-landing': 'cyber-2036',
+  'admin-dashboard': 'industrial',
+};
+const copy = websiteExampleCopy[locale];
+
+const cards = catalogOrder.map((moduleId) => {
+  const option = moduleOptions.find((item) => item.id === moduleId);
+
+  if (!option) {
+    throw new Error(`Missing module option: ${moduleId}`);
+  }
+
+  return {
+    option,
+    detail: copy.cards[moduleId],
+    primaryPath: getMatrixExamplePath({ moduleId, epochId: defaultStyleByModule[moduleId] }, locale),
+    styleLinks: epochOptions.map((style) => ({
+      id: style.id,
+      label: style.label,
+      href: getMatrixExamplePath({ moduleId, epochId: style.id }, locale),
+    })),
+  };
+});
+---
+
+<section class="website-examples-section demo-section" id="demos" aria-labelledby="website-examples-title">
+  <div class="section-heading">
+    <div>
+      {copy.sectionCode ? <p class="section-code">{copy.sectionCode}</p> : null}
+      <h2 id="website-examples-title">{copy.title}</h2>
+    </div>
+    <p>{copy.lead}</p>
+  </div>
+
+  <div class="website-example-grid" data-cat-platform="demo-gallery">
+    {
+      cards.map((card) => (
+        <article class="website-example-card">
+          <p class="website-example-card__type">{card.detail.type}</p>
+          <h3>{card.option.label}</h3>
+          <p>{card.detail.body}</p>
+          <dl class="website-example-card__points">
+            <div>
+              <dt>{copy.pointLabels.check}</dt>
+              <dd>{card.detail.check}</dd>
+            </div>
+            <div>
+              <dt>{copy.pointLabels.improve}</dt>
+              <dd>{card.detail.improve}</dd>
+            </div>
+            <div>
+              <dt>{copy.pointLabels.care}</dt>
+              <dd>{card.detail.care}</dd>
+            </div>
+          </dl>
+          <a class="website-example-card__primary" href={card.primaryPath}>
+            {copy.openLabel}
+          </a>
+          <div class="website-example-card__styles" aria-label={`${copy.stylesLabel}: ${card.option.label}`}>
+            <span>{copy.stylesLabel}</span>
+            {card.styleLinks.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

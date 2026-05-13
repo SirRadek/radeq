@@ -1,0 +1,33 @@
+---
+import MatrixExampleDetail from '../../../components/MatrixExampleDetail.astro';
+import { getMatrixExampleRoutes, type MatrixExampleRoute } from '../../../data/styleMatrix';
+import ExampleRouteLayout from '../../../layouts/ExampleRouteLayout.astro';
+import { getRuntimeStyle } from '../../../lib/matrix';
+
+export function getStaticPaths() {
+  return getMatrixExampleRoutes('cs').map((route) => ({
+    params: {
+      module: route.moduleSlug,
+      style: route.styleSlug,
+    },
+    props: {
+      route,
+    },
+  }));
+}
+
+interface Props {
+  route: MatrixExampleRoute;
+}
+
+const { route } = Astro.props;
+const styleText = Object.entries(getRuntimeStyle(route.preset.selection, 'cs'))
+  .map(([property, value]) => `${property}: ${value}`)
+  .join('; ');
+const title = `${route.preset.title} / ${route.preset.design.name} | Radeq.cz`;
+const description = route.preset.summary;
+---
+
+<ExampleRouteLayout title={title} description={description} lang="cs" styleText={styleText}>
+  <MatrixExampleDetail route={route} locale="cs" />
+</ExampleRouteLayout>

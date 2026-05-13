@@ -79,6 +79,27 @@ export interface EpochOption {
   benefit: string;
 }
 
+export type MatrixExampleModuleSlug = 'blog' | 'workflow' | 'admin' | 'eshop';
+export type MatrixExampleStyleSlug =
+  | 'hrave-retro'
+  | 'cisty-moderni'
+  | 'futuristicky'
+  | 'robustni-pracovni'
+  | 'playful-retro'
+  | 'clean-modern'
+  | 'future-facing'
+  | 'robust-work';
+
+export interface MatrixExampleRoute {
+  locale: Locale;
+  moduleId: ModuleId;
+  epochId: EpochId;
+  moduleSlug: MatrixExampleModuleSlug;
+  styleSlug: MatrixExampleStyleSlug;
+  path: string;
+  preset: MatrixPreset;
+}
+
 type ModuleCopy = {
   label: string;
   benefit: string;
@@ -88,6 +109,28 @@ type ModuleCopy = {
   summary: string;
   cta: string;
   proofPoints: MatrixPreset['proofPoints'];
+};
+
+const matrixModuleSlugs: Record<ModuleId, MatrixExampleModuleSlug> = {
+  'blog-docs': 'blog',
+  'service-landing': 'workflow',
+  'admin-dashboard': 'admin',
+  'eshop-offers': 'eshop',
+};
+
+const matrixStyleSlugs: Record<Locale, Record<EpochId, MatrixExampleStyleSlug>> = {
+  cs: {
+    'retro-1996': 'hrave-retro',
+    modern: 'cisty-moderni',
+    'cyber-2036': 'futuristicky',
+    industrial: 'robustni-pracovni',
+  },
+  en: {
+    'retro-1996': 'playful-retro',
+    modern: 'clean-modern',
+    'cyber-2036': 'future-facing',
+    industrial: 'robust-work',
+  },
 };
 
 const moduleCopy: Record<Locale, Record<ModuleId, ModuleCopy>> = {
@@ -108,34 +151,34 @@ const moduleCopy: Record<Locale, Record<ModuleId, ModuleCopy>> = {
       ],
     },
     'service-landing': {
-      label: 'Poptávková stránka',
-      benefit: 'Landing page, která filtruje leady.',
-      proofTag: 'Request path',
-      headline: 'Nabídka, která během první obrazovky oddělí zájem od náhodné návštěvy.',
+      label: 'Workflow / poptávkový tok',
+      benefit: 'Ukázka cesty od zájmu po předání.',
+      proofTag: 'Workflow',
+      headline: 'Poptávkový tok, který vede návštěvníka od zájmu k dalšímu kroku.',
       lead:
-        'Text, příklady a hlavní tlačítko drží jednu obchodní linku: kdo je správný klient, jaký problém řeší a co má udělat dál.',
+        'Stránka ukazuje, jak může vypadat vedená cesta: první sdělení, výběr situace, formulář, potvrzení a předání poptávky správnému procesu.',
       summary:
-        'Konverzní stránka s jasným sdělením, rychlým prvním dojmem a měřitelnou cestou k poptávce.',
-      cta: 'Poslat poptávku',
+        'Webový workflow s jasným sdělením, krátkým rozhodováním a návazností na správu poptávek.',
+      cta: 'Projít workflow',
       proofPoints: [
-        { label: 'Co návštěvník pochopí', value: 'Jestli je služba pro něj a proč má reagovat teď.' },
-        { label: 'Co jde sledovat', value: 'Kliknutí, čtenost a kvalitu poptávek.' },
-        { label: 'Co klient dostane', value: 'Strukturu stránky, textové bloky a napojení poptávek.' },
+        { label: 'Co návštěvník pochopí', value: 'Jaký krok má udělat a co se stane po odeslání.' },
+        { label: 'Co jde sledovat', value: 'Průchod kroky, nejasná místa a kvalitu poptávky.' },
+        { label: 'Co klient dostane', value: 'Strukturu toku, textové bloky a napojení na další správu.' },
       ],
     },
     'admin-dashboard': {
-      label: 'Přehled pro tým',
-      benefit: 'Provozní panel bez zbytečné složitosti.',
-      proofTag: 'Team overview',
-      headline: 'Interní rozhraní, které ukáže stav práce dřív, než se z něj stane problém.',
+      label: 'Správa / admin',
+      benefit: 'Rozhraní pro obsah, požadavky nebo provoz.',
+      proofTag: 'Admin',
+      headline: 'Admin rozhraní, které ukáže stav webu, obsahu nebo procesu bez chaosu.',
       lead:
-        'Dashboard nemá být dekorace. Má zkrátit rozhodnutí, odhalit zpoždění a udržet automatizace pod kontrolou.',
-      summary: 'Přehled pro data, automatizace a stav práce bez těžkopádného firemního softwaru.',
-      cta: 'Zmapovat proces',
+        'Ukázka řeší správu záznamů, stavů, rolí a změn tak, aby tým věděl, co se má upravit, schválit nebo předat dál.',
+      summary: 'Přehled pro obsah, data, automatizace a stav práce bez těžkopádného firemního softwaru.',
+      cta: 'Navrhnout správu',
       proofPoints: [
-        { label: 'Co návštěvník pochopí', value: 'Kde proces stojí a kdo má další krok.' },
-        { label: 'Co jde sledovat', value: 'Stav záznamů, chyby automatizace a reakční časy.' },
-        { label: 'Co klient dostane', value: 'Přehled dat, pracovní pohledy a historii změn.' },
+        { label: 'Co uživatel pochopí', value: 'Kde je obsah, požadavek nebo proces a kdo má další krok.' },
+        { label: 'Co jde sledovat', value: 'Stav záznamů, chyby automatizace a reakce týmu.' },
+        { label: 'Co klient dostane', value: 'Přehled dat, pracovní pohledy, role a historii změn.' },
       ],
     },
     'eshop-offers': {
@@ -171,33 +214,33 @@ const moduleCopy: Record<Locale, Record<ModuleId, ModuleCopy>> = {
       ],
     },
     'service-landing': {
-      label: 'Request page',
-      benefit: 'A landing page that filters requests.',
-      proofTag: 'Request path',
-      headline: 'An offer that separates serious interest from casual visits in the first viewport.',
+      label: 'Workflow / request flow',
+      benefit: 'A guided path from interest to handoff.',
+      proofTag: 'Workflow',
+      headline: 'A request flow that guides visitors from interest to the next step.',
       lead:
-        'Copy, examples, and the main button follow one business line: who the right client is, what problem they have, and what they should do next.',
-      summary: 'A conversion page with a clear message, fast first impression, and measurable path to a request.',
-      cta: 'Send request',
+        'The page shows a guided path: first message, situation choice, form, confirmation, and handoff into the right process.',
+      summary: 'A web workflow with a clear message, short decision path, and connection to request management.',
+      cta: 'Walk the flow',
       proofPoints: [
-        { label: 'What the visitor understands', value: 'Whether the service fits them and why they should act now.' },
-        { label: 'What can be tracked', value: 'Button clicks, reading depth, and request quality.' },
-        { label: 'What the client gets', value: 'Page structure, copy blocks, and request-flow connection.' },
+        { label: 'What the visitor understands', value: 'Which step to take and what happens after submission.' },
+        { label: 'What can be tracked', value: 'Step progress, unclear points, and request quality.' },
+        { label: 'What the client gets', value: 'Flow structure, copy blocks, and handoff connection.' },
       ],
     },
     'admin-dashboard': {
-      label: 'Team overview',
-      benefit: 'Operations panel without needless complexity.',
-      proofTag: 'Team overview',
-      headline: 'An internal interface that reveals work status before it turns into a problem.',
+      label: 'Admin / management',
+      benefit: 'An interface for content, requests, or operations.',
+      proofTag: 'Admin',
+      headline: 'An admin interface that shows website, content, or process status without chaos.',
       lead:
-        'A dashboard should not be decoration. It should shorten decisions, expose delays, and keep automation under control.',
-      summary: 'A work overview for data, automation, and status without heavy company software.',
-      cta: 'Map process',
+        'The preview handles records, states, roles, and changes so the team knows what to edit, approve, or hand off next.',
+      summary: 'A management view for content, data, automation, and work status without heavy company software.',
+      cta: 'Design admin',
       proofPoints: [
-        { label: 'What the visitor understands', value: 'Where the process stands and who owns the next step.' },
-        { label: 'What can be tracked', value: 'Record states, automation errors, and response times.' },
-        { label: 'What the client gets', value: 'Data overview, working views, and change history.' },
+        { label: 'What the user understands', value: 'Where the content, request, or process stands and who owns the next step.' },
+        { label: 'What can be tracked', value: 'Record states, automation errors, and team responses.' },
+        { label: 'What the client gets', value: 'Data overview, work views, roles, and change history.' },
       ],
     },
     'eshop-offers': {
@@ -240,39 +283,39 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       ],
     },
     'service-landing': {
-      urlLabel: 'radeq.cz/sluzby/poptavkova-stranka',
-      eyebrow: 'Lead formulář',
-      title: 'Landing page, která ukáže službu a kvalifikuje poptávku.',
-      body: 'Preview ukazuje první obrazovku, důkazové bloky, formulář a měření kvality poptávky místo obecné prezentace bez dalšího kroku.',
-      primaryAction: 'Poslat poptávku',
-      secondaryAction: 'Zobrazit důkazy',
+      urlLabel: 'radeq.cz/ukazky/workflow',
+      eyebrow: 'Poptávkový tok',
+      title: 'Workflow, který ukáže další krok a předá poptávku dál.',
+      body: 'Preview ukazuje první obrazovku, volbu situace, formulář a předání tak, aby návštěvník věděl, co má dělat a tým věděl, co má řešit.',
+      primaryAction: 'Projít tok',
+      secondaryAction: 'Zobrazit kroky',
       metrics: [
         { label: 'Kvalita poptávky', value: 'Zpřesnit zadání' },
-        { label: 'CTA kliky', value: 'Zvýšit reakci' },
-        { label: 'Rychlost', value: 'Zrychlit první dojem' },
+        { label: 'Průchod krokem', value: 'Usnadnit další krok' },
+        { label: 'První dojem', value: 'Zrychlit pochopení' },
       ],
-      checks: ['První sdělení', 'Lead formulář', 'Důkazové bloky', 'Měření CTA'],
+      checks: ['První sdělení', 'Volba situace', 'Formulář', 'Předání poptávky'],
       panels: [
-        { label: 'Hero nabídka', value: 'Návštěvník hned chápe komu služba pomáhá.' },
+        { label: 'Start toku', value: 'Návštěvník hned chápe, jakou cestu má zvolit.' },
         { label: 'Kvalita poptávky', value: 'Formulář sbírá údaje, které zkracují první domluvu.' },
-        { label: 'Měření', value: 'Kliky a odeslání jsou připravené pro průběžnou optimalizaci.' },
+        { label: 'Správa', value: 'Odeslání je připravené pro další práci a průběžné ladění.' },
       ],
     },
     'admin-dashboard': {
-      urlLabel: 'app.radeq.cz/ops/prehled',
-      eyebrow: 'SLA fronta',
-      title: 'Provozní UI, které ukáže stav dřív než problém.',
-      body: 'Ukázka propojuje záznamy, automatizace, frontu úkolů a chyby tak, aby tým viděl prioritu místo lovení informací v tabulkách.',
-      primaryAction: 'Otevřít frontu',
-      secondaryAction: 'Zkontrolovat automaty',
+      urlLabel: 'radeq.cz/ukazky/admin',
+      eyebrow: 'Správa obsahu',
+      title: 'Admin UI, které drží obsah, požadavky a provoz na jednom místě.',
+      body: 'Ukázka propojuje záznamy, stavy, automatizace a historii změn tak, aby správa nebyla roztroušená v tabulkách a zprávách.',
+      primaryAction: 'Otevřít správu',
+      secondaryAction: 'Zkontrolovat stavy',
       metrics: [
         { label: 'Stav záznamů', value: 'Zpřehlednit tok' },
-        { label: 'SLA fronta', value: 'Zkrátit čekání' },
+        { label: 'Fronta úprav', value: 'Zkrátit čekání' },
         { label: 'Chyby automatizace', value: 'Odhalit výpadky' },
       ],
-      checks: ['Datové stavy', 'Role a odpovědnost', 'Chybové události', 'Audit změn'],
+      checks: ['Datové stavy', 'Role a odpovědnost', 'Chybové události', 'Historie změn'],
       panels: [
-        { label: 'Fronta práce', value: 'Každý záznam má stav, vlastníka a další krok.' },
+        { label: 'Fronta správy', value: 'Každý záznam má stav, vlastníka a další krok.' },
         { label: 'Automatizace', value: 'Chyby jsou vidět dřív, než zastaví proces.' },
         { label: 'Historie', value: 'Změny jsou dohledatelné pro správu i předání.' },
       ],
@@ -318,39 +361,39 @@ const modulePreview: Record<Locale, Record<ModuleId, MatrixPreview>> = {
       ],
     },
     'service-landing': {
-      urlLabel: 'radeq.cz/en/services/request-page',
-      eyebrow: 'Lead form',
-      title: 'A landing page that explains the service and qualifies the request.',
-      body: 'The preview shows the first viewport, proof blocks, form, and request-quality tracking instead of a generic presentation with no next step.',
-      primaryAction: 'Send request',
-      secondaryAction: 'View proof',
+      urlLabel: 'radeq.cz/en/examples/workflow',
+      eyebrow: 'Request flow',
+      title: 'A workflow that shows the next step and hands the request forward.',
+      body: 'The preview shows the first viewport, situation choice, form, and handoff so the visitor knows what to do and the team knows what to handle.',
+      primaryAction: 'Walk flow',
+      secondaryAction: 'View steps',
       metrics: [
         { label: 'Request quality', value: 'Clarify the brief' },
-        { label: 'CTA clicks', value: 'Increase response' },
-        { label: 'Speed', value: 'Improve first impression' },
+        { label: 'Step progress', value: 'Make the next step easier' },
+        { label: 'First impression', value: 'Speed up understanding' },
       ],
-      checks: ['First message', 'Lead form', 'Proof blocks', 'CTA tracking'],
+      checks: ['First message', 'Situation choice', 'Form', 'Request handoff'],
       panels: [
-        { label: 'Hero offer', value: 'The visitor immediately understands who the service helps.' },
+        { label: 'Flow start', value: 'The visitor immediately understands which path to choose.' },
         { label: 'Request quality', value: 'The form collects details that shorten the first call.' },
-        { label: 'Measurement', value: 'Clicks and submissions are ready for ongoing optimization.' },
+        { label: 'Care', value: 'Submission is ready for follow-up work and ongoing tuning.' },
       ],
     },
     'admin-dashboard': {
-      urlLabel: 'app.radeq.cz/en/ops/overview',
-      eyebrow: 'SLA queue',
-      title: 'Operations UI that reveals status before it becomes a problem.',
-      body: 'The preview connects records, automation, task queues, and errors so the team sees priority instead of hunting information in sheets.',
-      primaryAction: 'Open queue',
-      secondaryAction: 'Check automations',
+      urlLabel: 'radeq.cz/en/examples/admin',
+      eyebrow: 'Content admin',
+      title: 'Admin UI that keeps content, requests, and operations in one place.',
+      body: 'The preview connects records, states, automation, and change history so management does not live across scattered sheets and messages.',
+      primaryAction: 'Open admin',
+      secondaryAction: 'Check states',
       metrics: [
         { label: 'Record status', value: 'Clarify the flow' },
-        { label: 'SLA queue', value: 'Reduce waiting' },
+        { label: 'Edit queue', value: 'Reduce waiting' },
         { label: 'Automation errors', value: 'Reveal failures' },
       ],
-      checks: ['Data states', 'Roles and ownership', 'Error events', 'Change audit'],
+      checks: ['Data states', 'Roles and ownership', 'Error events', 'Change history'],
       panels: [
-        { label: 'Work queue', value: 'Every record has a status, owner, and next step.' },
+        { label: 'Admin queue', value: 'Every record has a status, owner, and next step.' },
         { label: 'Automation', value: 'Errors are visible before they stop the process.' },
         { label: 'History', value: 'Changes can be traced for maintenance and handoff.' },
       ],
@@ -712,6 +755,40 @@ export function getModuleOptions(locale: Locale = defaultLocale): ModuleOption[]
 
 export function getEpochOptions(locale: Locale = defaultLocale): EpochOption[] {
   return epochCopy[locale];
+}
+
+export function getMatrixExamplePath(selection: MatrixSelection, locale: Locale = defaultLocale): string {
+  const moduleSlug = matrixModuleSlugs[selection.moduleId];
+  const styleSlug = matrixStyleSlugs[locale][selection.epochId];
+  const prefix = locale === 'cs' ? '/ukazky' : '/en/examples';
+
+  return `${prefix}/${moduleSlug}/${styleSlug}`;
+}
+
+export function getMatrixExampleRoutes(locale: Locale = defaultLocale): MatrixExampleRoute[] {
+  return buildMatrixPresets(locale).map((preset) => {
+    const { moduleId, epochId } = preset.selection;
+
+    return {
+      locale,
+      moduleId,
+      epochId,
+      moduleSlug: matrixModuleSlugs[moduleId],
+      styleSlug: matrixStyleSlugs[locale][epochId],
+      path: getMatrixExamplePath(preset.selection, locale),
+      preset,
+    };
+  });
+}
+
+export function getMatrixExampleRouteBySlugs(
+  locale: Locale,
+  moduleSlug: MatrixExampleModuleSlug,
+  styleSlug: MatrixExampleStyleSlug,
+): MatrixExampleRoute | undefined {
+  return getMatrixExampleRoutes(locale).find(
+    (route) => route.moduleSlug === moduleSlug && route.styleSlug === styleSlug,
+  );
 }
 
 export const matrixPresets = buildMatrixPresets(defaultLocale);

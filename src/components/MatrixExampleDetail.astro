@@ -1,0 +1,155 @@
+---
+import type { Locale } from '../data/locales';
+import {
+  getEpochOptions,
+  getMatrixExampleRoutes,
+  type MatrixExampleRoute,
+} from '../data/styleMatrix';
+import MatrixPreviewScreen from './MatrixPreviewScreen';
+
+interface Props {
+  route: MatrixExampleRoute;
+  locale: Locale;
+}
+
+const exampleDetailCopy: Record<
+  Locale,
+  {
+    back: string;
+    allStyles: string;
+    cta: string;
+    stylesKicker: string;
+    stylesTitle: string;
+    detailAria: string;
+    solvesTitle: string;
+    layoutTitle: string;
+    trackTitle: string;
+    careTitle: string;
+    lifecycleAria: string;
+    longTermLifecycleTitle: string;
+  }
+> = {
+  cs: {
+    back: 'Zpět na ukázky webů',
+    allStyles: 'Zobrazit všechny styly',
+    cta: 'Chci podobný web',
+    stylesKicker: 'Varianty vzhledu',
+    stylesTitle: 'Stejný typ webu v dalších stylech',
+    detailAria: 'Detail ukázky webu',
+    solvesTitle: 'Co ukázka řeší',
+    layoutTitle: 'Rozložení stránky',
+    trackTitle: 'Co lze sledovat',
+    careTitle: 'Co lze dlouhodobě spravovat',
+    lifecycleAria: 'Kontrolní rámec ukázky',
+    longTermLifecycleTitle: 'Dlouhodobá správa',
+  },
+  en: {
+    back: 'Back to website examples',
+    allStyles: 'View all styles',
+    cta: 'I want a similar website',
+    stylesKicker: 'Visual variants',
+    stylesTitle: 'The same website type in other styles',
+    detailAria: 'Website example detail',
+    solvesTitle: 'What the example solves',
+    layoutTitle: 'Page layout',
+    trackTitle: 'What can be tracked',
+    careTitle: 'What can be managed long term',
+    lifecycleAria: 'Example review framework',
+    longTermLifecycleTitle: 'Long-term care',
+  },
+};
+
+const { route, locale } = Astro.props;
+const preset = route.preset;
+const copy = exampleDetailCopy[locale];
+const styleLabels = new Map(getEpochOptions(locale).map((style) => [style.id, style.label]));
+const moduleRoutes = getMatrixExampleRoutes(locale).filter((item) => item.moduleId === route.moduleId);
+const backHref = locale === 'cs' ? '/#demos' : '/en/#demos';
+const terminalHref = locale === 'cs' ? '/#terminal' : '/en/#terminal';
+const longTermCard = preset.lifecycle.find((card) => card.title === copy.longTermLifecycleTitle) ?? preset.lifecycle.at(-1);
+---
+
+<a class="demo-route-back" href={backHref}>{copy.back}</a>
+
+<article class="example-route-panel">
+  <header class="example-route-hero">
+    <p class="preview-style-name">{preset.design.name}</p>
+    <h1>{preset.title} / {styleLabels.get(route.epochId)}</h1>
+    <p>{preset.summary}</p>
+    <div class="example-route-actions">
+      <a href="#styly">{copy.allStyles}</a>
+      <a href={terminalHref}>{copy.cta}</a>
+    </div>
+  </header>
+
+  <div class="matrix-browser example-route-browser">
+    <div class="matrix-browser-bar">
+      <div class="matrix-browser-url">
+        <span aria-hidden="true"></span>
+        <strong>{preset.preview.urlLabel}</strong>
+      </div>
+      <span>{preset.preview.eyebrow}</span>
+    </div>
+    <MatrixPreviewScreen preset={preset} moduleId={route.moduleId} locale={locale} />
+  </div>
+
+  <section class="example-style-switcher" id="styly" aria-labelledby="example-style-title">
+    <div>
+      <p class="section-code">{copy.stylesKicker}</p>
+      <h2 id="example-style-title">{copy.stylesTitle}</h2>
+    </div>
+    <div class="example-style-links">
+      {
+        moduleRoutes.map((item) => (
+          <a class={item.path === route.path ? 'is-active' : ''} href={item.path}>
+            <span>{styleLabels.get(item.epochId)}</span>
+            <small>{item.preset.design.name}</small>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="example-route-grid" aria-label={copy.detailAria}>
+    <article>
+      <h2>{copy.solvesTitle}</h2>
+      <p>{preset.lead}</p>
+      <ul>
+        {preset.preview.panels.map((panel) => <li>{panel.label}: {panel.value}</li>)}
+      </ul>
+    </article>
+    <article>
+      <h2>{copy.layoutTitle}</h2>
+      <p>{preset.design.rhythm}</p>
+      <ul>
+        {preset.design.details.map((detail) => <li>{detail}</li>)}
+      </ul>
+    </article>
+    <article>
+      <h2>{copy.trackTitle}</h2>
+      <p>{preset.preview.body}</p>
+      <ul>
+        {preset.preview.metrics.map((metric) => <li>{metric.label}: {metric.value}</li>)}
+      </ul>
+    </article>
+    <article>
+      <h2>{copy.careTitle}</h2>
+      <p>{longTermCard?.body}</p>
+      <ul>
+        {longTermCard?.items.map((item) => <li>{item}</li>)}
+      </ul>
+    </article>
+  </section>
+
+  <section class="matrix-lifecycle example-route-lifecycle" aria-label={copy.lifecycleAria}>
+    {preset.lifecycle.map((card) => (
+      <section class="matrix-lifecycle-card">
+        <h2>{card.title}</h2>
+        <p>{card.body}</p>
+        <ul>
+          {card.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+    ))}
+  </section>
+</article>

@@ -29,24 +29,32 @@ test('homepage core flow works', async ({ page }) => {
   await expect(matrix.getByText('Co se může zlepšit')).toBeVisible();
   await expect(matrix.getByText('Proč je to důležité')).toBeVisible();
   await expect(matrix.getByText('Dlouhodobá správa')).toBeVisible();
-  await expect(matrix.locator('.preview-screen__lead-form strong')).toHaveText('Lead formulář');
+  await expect(matrix.locator('.preview-screen__lead-form strong')).toHaveText('Poptávkový tok');
   await expect(matrix.locator('.preview-screen__metrics dt').filter({ hasText: 'Kvalita poptávky' })).toBeVisible();
+  await expect(matrix.getByRole('link', { name: 'Otevřít detail ukázky' })).toHaveAttribute(
+    'href',
+    '/ukazky/workflow/robustni-pracovni',
+  );
+  await expect(matrix.getByRole('link', { name: 'Zobrazit všechny styly' })).toHaveAttribute(
+    'href',
+    '/ukazky/workflow/robustni-pracovni#styly',
+  );
   await expect(page.locator('html')).toHaveAttribute('data-motion-ready', /true|reduced/);
   await expect(page.locator('html')).toHaveAttribute('data-motion-scene', /top|matrix|section|audience|demo|handoff|systems|terminal/);
 
-  await page.getByRole('button', { name: /Přehled pro tým/ }).click();
+  await page.getByRole('button', { name: /Správa \/ admin/ }).click();
   await page.getByRole('button', { name: 'Futuristický' }).click();
   await expect(
     page.getByRole('heading', {
-      name: 'Interní rozhraní, které ukáže stav práce dřív, než se z něj stane problém.',
+      name: 'Admin rozhraní, které ukáže stav webu, obsahu nebo procesu bez chaosu.',
     }),
   ).toBeVisible();
   await expect(page.getByText('Co jde sledovat')).toBeVisible();
-  await expect(page.getByText('Stav záznamů, chyby automatizace a reakční časy.')).toBeVisible();
+  await expect(page.getByText('Stav záznamů, chyby automatizace a reakce týmu.')).toBeVisible();
   await expect(page.locator('.matrix-preview')).toHaveAttribute('data-module', 'admin-dashboard');
   await expect(page.locator('.matrix-preview')).toHaveAttribute('data-style', 'cyber-2036');
   await expect(matrix.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'admin-dashboard');
-  await expect(matrix.locator('.preview-screen__queue h4')).toHaveText('SLA fronta');
+  await expect(matrix.locator('.preview-screen__queue h4')).toHaveText('Fronta úprav');
   await expect(matrix.locator('.preview-screen__side-panel > strong')).toHaveText('Stav záznamů');
   await expect(page.locator('.module-style-picker')).toHaveCount(1);
   await expect(page.locator('.module-style-picker .style-chip')).toHaveCount(4);
@@ -186,91 +194,75 @@ test('contact terminal surfaces API validation failures', async ({ page }) => {
   );
 });
 
-test('interactive project gallery switches one shared working preview', async ({ page }) => {
+test('homepage website example catalog links to generated examples', async ({ page }) => {
   await page.goto('/');
 
   const gallery = page.locator('#demos');
   await gallery.scrollIntoViewIfNeeded();
-  await expect(gallery).toHaveAttribute('data-hydrated', 'true');
-  await expect(gallery.getByRole('heading', { name: /projekt/ })).toBeVisible();
+  await expect(gallery.getByRole('heading', { name: 'Ukázky webů podle použití.' })).toBeVisible();
+  await expect(gallery.locator('.website-example-card')).toHaveCount(4);
+  await expect(gallery.getByText('Lehká AI')).toHaveCount(0);
+  await expect(gallery.getByText('Data a databáze')).toHaveCount(0);
+  await expect(gallery.getByText('Dokumenty a převody')).toHaveCount(0);
+  await expect(gallery.locator('.website-example-card__styles a[href="/ukazky/eshop/hrave-retro"]')).toBeVisible();
+  await expect(gallery.locator('.website-example-card__styles a[href="/ukazky/blog/cisty-moderni"]')).toBeVisible();
+  await expect(gallery.locator('.website-example-card__styles a[href="/ukazky/workflow/futuristicky"]')).toBeVisible();
+  await expect(gallery.locator('.website-example-card__styles a[href="/ukazky/admin/robustni-pracovni"]')).toBeVisible();
 
-  const seoTab = gallery.getByRole('tab', { name: /SEO oprava/ });
-  const workflowTab = gallery.getByRole('tab', { name: /workflow prototyp/ });
-
-  await expect(seoTab).toHaveAttribute('aria-selected', 'true');
-  await expect(gallery.locator('[data-demo-workbench]')).toHaveAttribute('data-active-demo', 'seo-audit');
-  await expect(gallery.getByText('SEO_AUDIT_REPORT_V1')).toBeVisible();
-  await expect(gallery.getByText('Původní stav')).toBeVisible();
-  await expect(gallery.getByText('Opraveno', { exact: true })).toBeVisible();
-
-  await workflowTab.click();
-  await expect(workflowTab).toHaveAttribute('aria-selected', 'true');
-  await expect(gallery.locator('[data-demo-workbench]')).toHaveAttribute('data-active-demo', 'workflow-prototype');
-  await expect(gallery.getByText('WORKFLOW_PIPELINE_V1')).toBeVisible();
-  await expect(gallery.getByText('Příjem briefu')).toBeVisible();
-  await expect(gallery.locator('[data-demo-preview]')).toHaveCount(1);
-
-  await gallery.getByRole('button', { name: 'Mobil' }).click();
-  await expect(gallery.locator('[data-demo-workbench]')).toHaveAttribute('data-viewport', 'mobile');
-
-  await gallery.getByRole('link', { name: /demo/ }).click();
-  await expect(page).toHaveURL(/\/demos\/workflow-prototype$/);
+  await gallery.locator('a[href="/ukazky/eshop/hrave-retro"]').first().click();
+  await expect(page).toHaveURL(/\/ukazky\/eshop\/hrave-retro$/);
 });
 
-test('interactive project gallery is keyboard operable', async ({ page }) => {
+test('homepage website example links are keyboard focusable', async ({ page }) => {
   await page.goto('/');
 
   const gallery = page.locator('#demos');
   await gallery.scrollIntoViewIfNeeded();
-  await expect(gallery).toHaveAttribute('data-hydrated', 'true');
-  await gallery.getByRole('tab', { name: /SEO oprava/ }).focus();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
+  const workflowStyleLink = gallery.locator('.website-example-card__styles a[href="/ukazky/workflow/futuristicky"]');
 
-  await expect(gallery.getByRole('tab', { name: /workflow prototyp/ })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(gallery.locator('[data-demo-workbench]')).toHaveAttribute('data-active-demo', 'workflow-prototype');
+  await workflowStyleLink.focus();
+  await expect(workflowStyleLink).toBeFocused();
+  await expect(workflowStyleLink).toHaveText('Futuristický');
 });
 
-test('static demo routes render shareable proof pages', async ({ page }) => {
-  await page.goto('/demos/seo-audit');
+test('static website example routes render shareable layout pages', async ({ page }) => {
+  await page.goto('/ukazky/eshop/hrave-retro');
   await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
-  await expect(page.getByRole('heading', { name: /SEO_AUDIT_REPORT_V1/ })).toBeVisible();
-  await expect(page.getByText('Původní stav')).toBeVisible();
-  await expect(page.getByText('Opraveno')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Zpět na projekty' })).toHaveAttribute('href', '/#demos');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.getByRole('heading', { name: /E-shop \/ nabídka/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Zpět na ukázky webů' })).toHaveAttribute('href', '/#demos');
+  await expect(page.getByRole('link', { name: 'Zobrazit všechny styly' })).toHaveAttribute('href', '#styly');
+  await expect(page.getByRole('link', { name: 'Chci podobný web' })).toHaveAttribute('href', '/#terminal');
+  await expect(page.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'eshop-offers');
+  await expect(page.getByText('Co ukázka řeší')).toBeVisible();
+  await expect(page.getByText('Rozložení stránky')).toBeVisible();
+  await expect(page.getByText('Co lze sledovat')).toBeVisible();
+  await expect(page.getByText('Co lze dlouhodobě spravovat')).toBeVisible();
+  await expect(page.locator('#styly a')).toHaveCount(4);
 
-  await page.goto('/demos/workflow-prototype');
-  await expect(page.getByRole('heading', { name: /WORKFLOW_PIPELINE_V1/ })).toBeVisible();
-  await expect(page.getByText('Příjem briefu')).toBeVisible();
-  await expect(page.getByText('Předání', { exact: true })).toBeVisible();
-
-  await page.goto('/en/demos/workflow-prototype');
+  await page.goto('/en/examples/admin/robust-work');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('link', { name: 'Back to projects' })).toHaveAttribute('href', '/en/#demos');
+  await expect(page.getByRole('heading', { name: /Admin \/ management/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to website examples' })).toHaveAttribute('href', '/en/#demos');
+  await expect(page.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'admin-dashboard');
+  await expect(page.getByText('What can be managed long term')).toBeVisible();
 });
 
-test('interactive demo gallery remains usable on mobile and reduced motion', async ({ page }) => {
+test('website example catalog remains usable on mobile and reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.locator('#demos').scrollIntoViewIfNeeded();
 
   const gallery = page.locator('#demos');
-  await expect(gallery).toHaveAttribute('data-hydrated', 'true');
+  await expect(gallery.locator('.website-example-card')).toHaveCount(4);
 
-  const workbenchBox = await gallery.locator('.demo-workbench').boundingBox();
-  expect(workbenchBox).not.toBeNull();
-  expect(workbenchBox!.width).toBeLessThanOrEqual(390);
-  await expect(gallery.locator('.demo-viewport')).toHaveCSS('transition-property', 'none');
+  const cardBox = await gallery.locator('.website-example-card').first().boundingBox();
+  expect(cardBox).not.toBeNull();
+  expect(cardBox!.width).toBeLessThanOrEqual(390);
 
-  await gallery.getByRole('tab', { name: /workflow prototyp/ }).click();
-  await gallery.getByRole('button', { name: 'Mobil' }).click();
-  await expect(gallery.locator('[data-demo-workbench]')).toHaveAttribute('data-viewport', 'mobile');
-  await expect(gallery.getByText('WORKFLOW_PIPELINE_V1')).toBeVisible();
+  await gallery.locator('.website-example-card__primary[href="/ukazky/admin/robustni-pracovni"]').click();
+  await expect(page).toHaveURL(/\/ukazky\/admin\/robustni-pracovni$/);
+  await expect(page.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'admin-dashboard');
 });
 
 test('3D cat launch is hydrated for an immediate first-viewport click', async ({ page }) => {

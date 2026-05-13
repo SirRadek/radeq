@@ -1,0 +1,29 @@
+---
+import type { Locale } from '../data/locales';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Locale;
+  styleText: string;
+}
+
+const { title, description, lang, styleText } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} data-style="industrial">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main class="example-route-shell" style={styleText}>
+      <slot />
+    </main>
+  </body>
+</html>

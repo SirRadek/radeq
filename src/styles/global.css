@@ -1866,6 +1866,262 @@ html[data-motion-scene="matrix"] .matrix-preview {
   font-size: clamp(2rem, 6vw, 4rem);
 }
 
+.matrix-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.matrix-example-actions a {
+  min-height: 38px;
+  padding: 0.62rem 0.78rem;
+  font-size: 0.76rem;
+}
+
+.matrix-example-actions a + a {
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--matrix-accent) 8%, transparent);
+}
+
+.website-examples-section .section-heading h2 {
+  max-width: 15ch;
+}
+
+.website-example-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.website-example-card {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  min-height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+  background:
+    linear-gradient(145deg, rgb(215 255 53 / 0.05), transparent 58%),
+    rgb(5 8 7 / 0.94);
+}
+
+.website-example-card__type,
+.website-example-card__points dt,
+.website-example-card__styles span {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.website-example-card h3 {
+  margin: 0;
+  font-size: 1.28rem;
+}
+
+.website-example-card p {
+  margin-bottom: 0;
+}
+
+.website-example-card__points {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.website-example-card__points div {
+  display: grid;
+  gap: 0.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  padding-top: 0.65rem;
+}
+
+.website-example-card__points dd {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.website-example-card__primary,
+.website-example-card__styles a,
+.example-route-actions a,
+.example-style-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 7px;
+  padding: 0.58rem 0.72rem;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-decoration: none;
+  background: rgb(8 12 10 / 0.9);
+}
+
+.website-example-card__primary {
+  width: fit-content;
+  color: #081000;
+  background: var(--accent);
+}
+
+.website-example-card__styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+  padding-top: 0.75rem;
+}
+
+.website-example-card__styles a:hover,
+.website-example-card__styles a:focus-visible,
+.example-route-actions a:hover,
+.example-route-actions a:focus-visible,
+.example-style-links a:hover,
+.example-style-links a:focus-visible,
+.example-style-links a.is-active {
+  border-color: var(--matrix-accent, var(--accent));
+  color: #081000;
+  background: var(--matrix-accent, var(--accent));
+}
+
+.example-route-shell {
+  width: min(100% - 2rem, var(--max-width));
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 3rem) 0 clamp(3rem, 7vw, 6rem);
+}
+
+.example-route-panel {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.6rem);
+}
+
+.example-route-hero {
+  display: grid;
+  gap: 0.85rem;
+  border: 1px solid var(--matrix-border);
+  border-radius: 8px;
+  padding: clamp(1rem, 3vw, 2rem);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--matrix-accent) 10%, transparent), transparent 58%),
+    var(--matrix-surface);
+}
+
+.example-route-hero h1 {
+  max-width: 15ch;
+  margin: 0;
+  font-size: clamp(2.2rem, 6vw, 4.7rem);
+  line-height: 0.96;
+}
+
+.example-route-hero p {
+  max-width: 52rem;
+  margin: 0;
+}
+
+.example-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: flex-start;
+  margin-top: 0.3rem;
+}
+
+.example-route-actions a {
+  width: fit-content;
+  align-self: flex-start;
+}
+
+.example-route-browser {
+  grid-column: auto;
+  grid-row: auto;
+  width: 100%;
+}
+
+.example-route-browser .preview-screen {
+  min-height: 520px;
+}
+
+.example-style-switcher,
+.example-route-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.example-style-switcher {
+  border: 1px solid var(--matrix-border);
+  border-radius: 8px;
+  padding: 1rem;
+  background: rgb(5 8 7 / 0.94);
+}
+
+.example-style-switcher h2,
+.example-route-grid h2,
+.example-route-lifecycle h2 {
+  max-width: 20ch;
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.2rem, 2.5vw, 1.75rem);
+  line-height: 1.1;
+}
+
+.example-style-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.example-style-links a {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.example-style-links small {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.example-style-links a:hover small,
+.example-style-links a:focus-visible small,
+.example-style-links a.is-active small {
+  color: rgb(8 16 0 / 0.78);
+}
+
+.example-route-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.example-route-grid article {
+  min-height: 100%;
+  border: 1px solid color-mix(in srgb, var(--matrix-accent) 24%, var(--line));
+  border-radius: 8px;
+  padding: 1rem;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--matrix-accent) 6%, transparent), transparent 60%),
+    rgb(5 8 7 / 0.94);
+}
+
+.example-route-grid ul,
+.example-route-lifecycle ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.example-route-lifecycle {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .handoff-section {
   grid-template-columns: minmax(0, 0.8fr) minmax(280px, 0.7fr);
   align-items: start;
@@ -2076,7 +2332,8 @@ html[data-motion-scene="matrix"] .matrix-preview {
   .matrix-workbench,
   .audience-band,
   .handoff-section,
-  .terminal-grid {
+  .terminal-grid,
+  .example-style-switcher {
     grid-template-columns: 1fr;
   }
 
@@ -2127,12 +2384,16 @@ html[data-motion-scene="matrix"] .matrix-preview {
 
   .audience-grid,
   .demo-grid,
-  .systems-grid {
+  .systems-grid,
+  .website-example-grid,
+  .example-route-grid,
+  .example-route-lifecycle {
     grid-template-columns: 1fr;
   }
 
   .demo-gallery,
-  .demo-result-grid {
+  .demo-result-grid,
+  .example-style-links {
     grid-template-columns: 1fr;
   }
 

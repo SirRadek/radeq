@@ -2122,6 +2122,290 @@ html[data-motion-scene="matrix"] .matrix-preview {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.autopilot-shell {
+  width: min(100% - 2rem, var(--max-width));
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(4rem, 8vw, 7rem);
+}
+
+.autopilot-hero,
+.autopilot-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background:
+    linear-gradient(145deg, rgb(215 255 53 / 0.06), transparent 56%),
+    rgb(5 8 7 / 0.94);
+}
+
+.autopilot-hero {
+  display: grid;
+  gap: 1.2rem;
+  padding: clamp(1.2rem, 4vw, 2.2rem);
+}
+
+.autopilot-hero h1 {
+  max-width: 13ch;
+  margin: 0;
+  font-size: clamp(2.5rem, 7vw, 5.6rem);
+}
+
+.autopilot-hero p:not(.section-code) {
+  max-width: 56rem;
+  margin: 0;
+}
+
+.autopilot-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.autopilot-summary-grid article,
+.autopilot-project-card,
+.autopilot-skill-card,
+.autopilot-gate-card,
+.autopilot-agent-card,
+.autopilot-provider-grid article {
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  border-radius: 8px;
+  background: rgb(6 10 8 / 0.9);
+}
+
+.autopilot-summary-grid article {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem;
+}
+
+.autopilot-summary-grid strong {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.autopilot-summary-grid span,
+.autopilot-panel__heading p,
+.autopilot-priority,
+.autopilot-tags li,
+.autopilot-gate-card span,
+.autopilot-agent-card summary span,
+.autopilot-provider-grid article > span {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.autopilot-panel {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.35rem);
+}
+
+.autopilot-panel__heading {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.autopilot-panel__heading h2 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(1.45rem, 3.4vw, 2.4rem);
+}
+
+.autopilot-source-grid,
+.autopilot-skill-grid,
+.autopilot-gate-list,
+.autopilot-agent-grid,
+.autopilot-provider-grid {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.autopilot-source-grid,
+.autopilot-provider-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.autopilot-skill-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.autopilot-gate-list,
+.autopilot-agent-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.autopilot-source-card,
+.autopilot-skill-category {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+}
+
+.autopilot-source-card h3,
+.autopilot-skill-category h3,
+.autopilot-project-card strong,
+.autopilot-skill-card strong,
+.autopilot-gate-card h3,
+.autopilot-agent-card summary strong,
+.autopilot-provider-grid h3 {
+  margin: 0;
+  color: var(--text-main);
+}
+
+.autopilot-project-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.autopilot-project-card,
+.autopilot-skill-card,
+.autopilot-gate-card,
+.autopilot-provider-grid article {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: 0.9rem;
+}
+
+.autopilot-project-card > div:first-child,
+.autopilot-gate-card > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.autopilot-project-card p,
+.autopilot-skill-card p,
+.autopilot-gate-card p,
+.autopilot-provider-grid p,
+.autopilot-agent-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.autopilot-project-card dl,
+.autopilot-skill-card dl,
+.autopilot-gate-card dl {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.autopilot-project-card dl div,
+.autopilot-skill-card dl div,
+.autopilot-gate-card dl div {
+  border-top: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+  padding-top: 0.55rem;
+}
+
+.autopilot-project-card dt,
+.autopilot-skill-card dt,
+.autopilot-gate-card dt {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.autopilot-project-card dd,
+.autopilot-skill-card dd,
+.autopilot-gate-card dd {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.autopilot-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.autopilot-tags li {
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: 999px;
+  padding: 0.25rem 0.42rem;
+  color: var(--text-muted);
+}
+
+.autopilot-priority {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: 999px;
+  padding: 0.25rem 0.42rem;
+}
+
+.autopilot-flow ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.autopilot-flow li {
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  border-radius: 8px;
+  padding: 0.8rem;
+  background: rgb(6 10 8 / 0.9);
+}
+
+.autopilot-flow li strong {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.autopilot-flow li span {
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.autopilot-agent-card {
+  padding: 0.9rem;
+}
+
+.autopilot-agent-card summary {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.autopilot-agent-card pre {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--line));
+  border-radius: 8px;
+  margin: 0.75rem 0 0;
+  padding: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background: rgb(0 0 0 / 0.32);
+}
+
+.autopilot-provider-grid ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
 .handoff-section {
   grid-template-columns: minmax(0, 0.8fr) minmax(280px, 0.7fr);
   align-items: start;
@@ -2387,7 +2671,14 @@ html[data-motion-scene="matrix"] .matrix-preview {
   .systems-grid,
   .website-example-grid,
   .example-route-grid,
-  .example-route-lifecycle {
+  .example-route-lifecycle,
+  .autopilot-summary-grid,
+  .autopilot-source-grid,
+  .autopilot-skill-grid,
+  .autopilot-gate-list,
+  .autopilot-agent-grid,
+  .autopilot-provider-grid,
+  .autopilot-flow ol {
     grid-template-columns: 1fr;
   }
 

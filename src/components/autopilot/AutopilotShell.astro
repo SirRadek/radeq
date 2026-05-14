@@ -1,0 +1,90 @@
+---
+import { agentRoles } from '../../data/autopilot/agents';
+import { providerPolicies } from '../../data/autopilot/providers';
+import { autopilotProjects } from '../../data/autopilot/projects';
+import { skillRegistry } from '../../data/autopilot/skills';
+import { verificationGates } from '../../data/autopilot/verification';
+import { summarizeInventory } from '../../lib/autopilot/inventory';
+import AgentPromptLibrary from './AgentPromptLibrary.astro';
+import ProjectInventory from './ProjectInventory.astro';
+import SkillRegistry from './SkillRegistry.astro';
+import VerificationGates from './VerificationGates.astro';
+
+const summary = summarizeInventory({
+  projects: autopilotProjects,
+  skills: skillRegistry,
+  agents: agentRoles,
+  gates: verificationGates,
+});
+---
+
+<section class="autopilot-shell" aria-labelledby="autopilot-title">
+  <header class="autopilot-hero">
+    <p class="section-code">Autopilot v3</p>
+    <h1 id="autopilot-title">Autopilot v3 command center</h1>
+    <p>
+      Read-only supervisor surface for project inventory, skill coverage, agent prompts, verification gates, and
+      future execution decisions. No autonomous execution runtime in v3 MVP.
+    </p>
+    <div class="autopilot-summary-grid" aria-label="Autopilot registry summary">
+      <article>
+        <strong>{summary.projectCount}</strong>
+        <span>projects</span>
+      </article>
+      <article>
+        <strong>{summary.skillCount}</strong>
+        <span>skills/plugins</span>
+      </article>
+      <article>
+        <strong>{summary.agentCount}</strong>
+        <span>agent roles</span>
+      </article>
+      <article>
+        <strong>{summary.requiredGateCount}</strong>
+        <span>required gates</span>
+      </article>
+    </div>
+  </header>
+
+  <section class="autopilot-panel autopilot-flow" aria-labelledby="autopilot-flow">
+    <div class="autopilot-panel__heading">
+      <p>Operating flow</p>
+      <h2 id="autopilot-flow">New supervised request flow</h2>
+    </div>
+    <ol>
+      <li><strong>Intake</strong><span>Classify request, safety level, scope, and forbidden actions.</span></li>
+      <li><strong>Research</strong><span>Use local files, Context7/current docs, and redacted Gemini critique when useful.</span></li>
+      <li><strong>Plan</strong><span>Write or select an implementation plan with exact files and verification gates.</span></li>
+      <li><strong>Execute</strong><span>Write only inside approved scope, keep changes static-first, and avoid remote mutation.</span></li>
+      <li><strong>Verify</strong><span>Run tests, build, browser checks, security/privacy review, and final handoff.</span></li>
+    </ol>
+  </section>
+
+  <ProjectInventory projects={autopilotProjects} />
+  <SkillRegistry skills={skillRegistry} />
+  <AgentPromptLibrary agents={agentRoles} />
+  <VerificationGates gates={verificationGates} />
+
+  <section class="autopilot-panel" aria-labelledby="autopilot-providers">
+    <div class="autopilot-panel__heading">
+      <p>Provider policy</p>
+      <h2 id="autopilot-providers">Provider-neutral model settings</h2>
+    </div>
+    <div class="autopilot-provider-grid">
+      {
+        providerPolicies.map((provider) => (
+          <article>
+            <span>{provider.role}</span>
+            <h3>{provider.name}</h3>
+            <p>{provider.modelSelection}</p>
+            <ul>
+              {provider.allowedUse.map((use) => (
+                <li>{use}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</section>

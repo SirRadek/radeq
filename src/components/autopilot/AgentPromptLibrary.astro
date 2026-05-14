@@ -1,0 +1,31 @@
+---
+import type { AutopilotAgentRole } from '../../data/autopilot/agents';
+import { assembleAgentPrompt } from '../../lib/autopilot/prompts';
+
+interface Props {
+  agents: AutopilotAgentRole[];
+}
+
+const { agents } = Astro.props;
+---
+
+<section class="autopilot-panel" aria-labelledby="autopilot-prompts">
+  <div class="autopilot-panel__heading">
+    <p>Handoffs</p>
+    <h2 id="autopilot-prompts">Agent prompt library</h2>
+  </div>
+  <div class="autopilot-agent-grid">
+    {
+      agents.map((agent) => (
+        <details class="autopilot-agent-card">
+          <summary>
+            <span>{agent.mode}</span>
+            <strong>{agent.name}</strong>
+          </summary>
+          <p>{agent.goal}</p>
+          <pre>{assembleAgentPrompt(agent)}</pre>
+        </details>
+      ))
+    }
+  </div>
+</section>

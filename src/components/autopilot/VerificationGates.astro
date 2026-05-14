@@ -1,0 +1,39 @@
+---
+import type { VerificationGate } from '../../data/autopilot/verification';
+
+interface Props {
+  gates: VerificationGate[];
+}
+
+const { gates } = Astro.props;
+---
+
+<section class="autopilot-panel" aria-labelledby="autopilot-gates">
+  <div class="autopilot-panel__heading">
+    <p>Evidence</p>
+    <h2 id="autopilot-gates">Verification gates</h2>
+  </div>
+  <div class="autopilot-gate-list">
+    {
+      gates.map((gate) => (
+        <article class="autopilot-gate-card">
+          <div>
+            <span>{gate.status}</span>
+            <h3>{gate.label}</h3>
+          </div>
+          <p>{gate.purpose}</p>
+          <dl>
+            <div>
+              <dt>Evidence required</dt>
+              <dd>{gate.evidenceRequired}</dd>
+            </div>
+            <div>
+              <dt>Skip rule</dt>
+              <dd>{gate.skipRule}</dd>
+            </div>
+          </dl>
+        </article>
+      ))
+    }
+  </div>
+</section>

@@ -1,0 +1,64 @@
+---
+import type { AutopilotProject } from '../../data/autopilot/projects';
+import { groupProjectsBySource } from '../../lib/autopilot/inventory';
+
+interface Props {
+  projects: AutopilotProject[];
+}
+
+const { projects } = Astro.props;
+const grouped = groupProjectsBySource(projects);
+const sourceLabels: Record<keyof typeof grouped, string> = {
+  local: 'Local',
+  github: 'GitHub',
+  deployment: 'Deployment',
+};
+---
+
+<section class="autopilot-panel" aria-labelledby="autopilot-projects">
+  <div class="autopilot-panel__heading">
+    <p>Inventory</p>
+    <h2 id="autopilot-projects">Project inventory</h2>
+  </div>
+  <div class="autopilot-source-grid">
+    {
+      Object.entries(grouped).map(([source, items]) => (
+        <article class="autopilot-source-card">
+          <h3>{sourceLabels[source as keyof typeof grouped]}</h3>
+          <div class="autopilot-project-list">
+            {items.map((project) => (
+              <article class="autopilot-project-card">
+                <div>
+                  <span class={`autopilot-priority autopilot-priority--${project.priority.toLowerCase()}`}>
+                    {project.priority}
+                  </span>
+                  <strong>{project.name}</strong>
+                </div>
+                <p>{project.summary}</p>
+                <dl>
+                  <div>
+                    <dt>Status</dt>
+                    <dd>{project.status}</dd>
+                  </div>
+                  <div>
+                    <dt>Next</dt>
+                    <dd>{project.nextAction}</dd>
+                  </div>
+                  <div>
+                    <dt>Evidence</dt>
+                    <dd>{project.evidence}</dd>
+                  </div>
+                </dl>
+                <ul class="autopilot-tags">
+                  {project.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

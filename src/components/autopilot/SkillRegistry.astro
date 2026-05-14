@@ -1,0 +1,51 @@
+---
+import type { AutopilotSkill } from '../../data/autopilot/skills';
+import { groupSkillsByCategory } from '../../lib/autopilot/inventory';
+
+interface Props {
+  skills: AutopilotSkill[];
+}
+
+const { skills } = Astro.props;
+const grouped = groupSkillsByCategory(skills);
+const categoryLabels: Record<keyof typeof grouped, string> = {
+  process: 'Process',
+  platform: 'Platform',
+  security: 'Security',
+  docs: 'Current docs',
+  'model-provider': 'Model/provider',
+  compression: 'Compression',
+};
+---
+
+<section class="autopilot-panel" aria-labelledby="autopilot-skills">
+  <div class="autopilot-panel__heading">
+    <p>Coverage</p>
+    <h2 id="autopilot-skills">Skill and plugin coverage</h2>
+  </div>
+  <div class="autopilot-skill-grid">
+    {
+      Object.entries(grouped).map(([category, items]) => (
+        <article class="autopilot-skill-category">
+          <h3>{categoryLabels[category as keyof typeof grouped]}</h3>
+          {items.map((skill) => (
+            <div class="autopilot-skill-card">
+              <strong>{skill.name}</strong>
+              <p>{skill.purpose}</p>
+              <dl>
+                <div>
+                  <dt>Use when</dt>
+                  <dd>{skill.useWhen}</dd>
+                </div>
+                <div>
+                  <dt>Limit</dt>
+                  <dd>{skill.limitation}</dd>
+                </div>
+              </dl>
+            </div>
+          ))}
+        </article>
+      ))
+    }
+  </div>
+</section>

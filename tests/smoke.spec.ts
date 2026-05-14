@@ -265,6 +265,22 @@ test('website example catalog remains usable on mobile and reduced motion', asyn
   await expect(page.locator('[data-preview-screen]')).toHaveAttribute('data-module', 'admin-dashboard');
 });
 
+test('autopilot command center renders supervised static flow', async ({ page }) => {
+  await page.goto('/autopilot');
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
+  await expect(page.getByRole('heading', { name: /Autopilot v3 command center/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Project inventory' })).toBeVisible();
+  await expect(page.getByText('Radeq.cz v2 local workspace')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Skill and plugin coverage' })).toBeVisible();
+  await expect(page.getByText('Context7', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Agent prompt library' })).toBeVisible();
+  await expect(page.getByText('Gemini Critic', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verification gates' })).toBeVisible();
+  await expect(page.getByText('Browser evidence', { exact: true })).toBeVisible();
+  await expect(page.getByText('No autonomous execution runtime in v3 MVP.')).toBeVisible();
+});
+
 test('3D cat launch is hydrated for an immediate first-viewport click', async ({ page }) => {
   await page.goto('/');
 
